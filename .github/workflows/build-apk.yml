@@ -6,9 +6,13 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -25,7 +29,12 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Add Android platform
-        run: npx cap add android || true
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          else
+            echo "android/ ya existe, salteando cap add";
+          fi
 
       - name: Generate icons and splash
         run: |
@@ -38,28 +47,19 @@ jobs:
           cp -f /tmp/logo.png assets/logo.png
           cp -f /tmp/logo.png assets/icon.png
           cp -f /tmp/logo.png assets/icon-only.png
-          SPLASH=$(find assets -maxdepth 1 -type f -iname "*splash*" ! -iname "splash.png" | head -n 1)
-          if [ -n "$SPLASH" ]; then
-            convert "$SPLASH" -resize 2732x2732 -background "#0d1117" -gravity center -extent 2732x2732 /tmp/splash.png
-          else
-            convert -size 2732x2732 xc:"#0d1117" \( /tmp/logo.png -resize 1639x1639 \) -gravity center -composite /tmp/splash.png
-          fi
+          convert -size 2732x2732 xc:"#0d1117" \( /tmp/logo.png -resize 1639x1639 \) -gravity center -composite /tmp/splash.png
           cp -f /tmp/splash.png assets/splash.png
           npx @capacitor/assets generate --android
 
-      - name: Override splash with custom size
-        run: |
-          set -e
-          # Copiar el splash custom a TODOS los drawable-* para pisar los que generó @capacitor/assets
-          for d in android/app/src/main/res/drawable-*; do
-            if [ -d "$d" ]; then
-              cp -f assets/splash.png "$d/splash.png"
-            fi
-          done
-          ls -la android/app/src/main/res/drawable-xxxhdpi/splash.png || true
-
       - name: Sync Capacitor
         run: npx cap sync android
+
+      - name: Set versionName and versionCode
+        run: |
+          set -e
+          sed -i "s/versionCode .*/versionCode 1/" android/app/build.gradle || true
+          sed -i "s/versionName .*/versionName \"1.0.0\"/" android/app/build.gradle || true
+          grep -E "versionCode|versionName" android/app/build.gradle || true
 
       - name: Build APK
         run: |
@@ -83,7 +83,7 @@ jobs:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.KEYSTORE_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE_B64" ]; then
             echo "Sin firma configurada, salteando apksigner";
@@ -95,8 +95,33 @@ jobs:
             exit 1;
           fi
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
-          $BT/apksigner sign --ks /tmp/release.keystore --ks-key-alias "$KEY_ALIAS" --ks-pass "pass:$KEYSTORE_PASSWORD" --key-pass "pass:${KEY_PASSWORD:-$KEYSTORE_PASSWORD}" --out android/app/build/outputs/apk/debug/app-signed.apk "$APK"
+          $BT/apksigner sign --ks /tmp/release.keystore --ks-key-alias "$KEY_ALIAS" --ks-pass "pass:$KEYSTORE_PASSWORD" --key-pass "pass:$KEY_PASSWORD" --out android/app/build/outputs/apk/debug/app-signed.apk "$APK"
           echo "APK firmada en app-signed.apk"
+
+      - name: Commit APK to repo for web download
+        if: success()
+        run: |
+          set -e
+          mkdir -p downloads www/downloads
+          APK=$(find android/app/build/outputs/apk/debug -name "app-signed.apk" | head -n 1)
+          if [ -z "$APK" ]; then
+            APK=$(find android/app/build/outputs/apk/debug -name "app-debug.apk" | head -n 1)
+          fi
+          if [ -z "$APK" ]; then
+            echo "No se encontró APK para commitear";
+            exit 0;
+          fi
+          cp "$APK" downloads/app.apk
+          cp "$APK" www/downloads/app.apk
+          git config user.name "LaFabricApp Bot"
+          git config user.email "bot@lafabricapp.local"
+          git add downloads/app.apk www/downloads/app.apk
+          if git diff --cached --quiet; then
+            echo "APK sin cambios, no se commitea";
+          else
+            git commit -m "Actualizar APK descargable [skip ci]"
+            git push
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
