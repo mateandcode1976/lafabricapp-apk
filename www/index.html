@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LaFabricApp Factory</title>
+<meta name="theme-color" content="#0d1117">
+<style>
+  :root{--bg:#0d1117;--surface:#161b22;--surface2:#21262d;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--ac:#8b5cf6;--ok:#3fb950;--err:#f85149;--wa:#d29922;--radius:10px}
+  *{box-sizing:border-box;min-width:0}
+  html,body{margin:0;padding:0;overflow-x:hidden;width:100%}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.5;padding:12px;padding-bottom:calc(env(safe-area-inset-bottom,16px) + 20px)}
+  h1{font-size:20px;margin:0 0 4px;word-break:break-word}
+  h2{font-size:16px;margin:0 0 12px;color:var(--ac)}
+  h3{font-size:14px;margin:16px 0 8px;color:var(--text)}
+  p.sub{color:var(--muted);font-size:13px;margin:0 0 12px;word-break:break-word}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:14px;max-width:100%;overflow:hidden}
+  .pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;font-size:12px}
+  .pill{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:4px 10px;color:var(--muted);max-width:100%;word-break:break-word}
+  .pill.on{color:var(--ac);border-color:var(--ac)}
+  .pill.err{color:var(--err);border-color:var(--err)}
+  .section-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;width:100%}
+  .section-nav button{background:var(--surface);border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:8px 10px;font-size:13px;margin:0;cursor:pointer;flex:1 1 calc(50% - 6px);min-width:0;max-width:100%}
+  .section-nav button.sel{background:var(--ac);color:#fff;border-color:var(--ac)}
+  label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+  input[type="text"],input[type="password"],input[type="number"],textarea,select{width:100%;max-width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-family:inherit;font-size:14px}
+  textarea{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;min-height:120px;resize:vertical}
+  button{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;margin-top:8px;max-width:100%;white-space:normal;word-break:break-word}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  button.sec{background:transparent;color:var(--muted);border:1px solid var(--border)}
+  button.pri{background:var(--ac)}
+  button.peligro{background:var(--err)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+  .row>*{flex:1 1 140px;min-width:0;max-width:100%}
+  .hidden{display:none!important}
+  a{color:var(--ac);word-break:break-word}
+  .chip{display:inline-flex;align-items:center;gap:4px;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:2px 8px;font-size:12px;margin:2px 4px 2px 0;max-width:100%;word-break:break-all}
+  .chip button{background:none;border:0;color:var(--err);margin:0;padding:0;font-weight:700;cursor:pointer;font-size:12px}
+  .dropzone{border:1px dashed var(--border);border-radius:8px;padding:14px;text-align:center;color:var(--muted);font-size:13px;cursor:pointer;margin-top:8px;word-break:break-word}
+  .dropzone.over{border-color:var(--ac);background:rgba(139,92,246,.08)}
+  #log{background:var(--surface2);border:1px solid var(--border);border-left:4px solid var(--ac);border-radius:10px;padding:10px;font-family:ui-monospace,monospace;font-size:11px;max-height:240px;overflow-y:auto;margin-top:10px;white-space:pre-wrap;word-break:break-word;max-width:100%;color:var(--text)}
+  #log .ok{color:var(--ac)} #log .wa{color:var(--muted)} #log .er{color:var(--err)}
+  .progress{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin:10px 0 4px;width:100%}
+  .progress>div{height:100%;background:var(--ac);width:0;transition:width .3s}
+  #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);background:var(--surface);color:var(--text);border:1px solid var(--border);border-left:4px solid var(--ac);border-radius:10px;padding:10px 14px;font-size:13px;max-width:92vw;z-index:1000;text-align:center;word-break:break-word;box-shadow:0 4px 18px rgba(0,0,0,.35);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility .2s ease}
+  #toast.on{transform:translateX(-50%);opacity:1;visibility:visible;pointer-events:auto}
+  #toast.err{border-left-color:var(--err)}
+  #toast.ok{border-left-color:var(--ac)}
+  #toast.wa{border-left-color:var(--ac)}
+  #logoPrev{display:none;max-width:80px;margin-top:8px;border-radius:8px}
+  .repo-status{font-size:12px;color:var(--muted);margin-top:8px;white-space:pre-wrap;word-break:break-word;max-width:100%}
+  .repo-status.ok{color:var(--ac)} .repo-status.err{color:var(--err)} .repo-status.wa{color:var(--muted)}
+  .btn-apk{display:block;width:100%;text-align:center;margin-top:10px;padding:12px;font-size:15px}
+  .acts-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;align-items:center}
+  .acts-links a{flex:1 1 auto;text-align:center;padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;text-decoration:none;color:var(--text);font-size:13px}
+  .spinner{display:inline-block;width:12px;height:12px;border:2px solid var(--border);border-top-color:var(--ac);border-radius:50%;animation:sp .8s linear infinite;vertical-align:middle}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  #errorBar{position:fixed;top:0;left:0;right:0;background:#7a1c1c;color:#fff;padding:8px 12px;font-size:12px;z-index:9999;white-space:pre-wrap;word-break:break-word;display:none}
+  #repoFilesBar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  #repoFilesBar button,#repoFilesBar label.btn-like{flex:1 1 140px;margin-top:0;text-align:center;display:inline-block;background:var(--ac);color:#fff;border-radius:8px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer}
+  #repoFilesBar label.btn-like.sec{background:transparent;color:var(--muted);border:1px solid var(--border)}
+  #repoFilesBar label.btn-like.peligro{background:var(--err)}
+  .file-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--border);font-size:13px;word-break:break-all}
+  .file-row input[type="checkbox"]{width:18px;height:18px;flex-shrink:0}
+  .file-row .fpath{flex:1;min-width:0}
+  .file-row .fsize{color:var(--muted);font-size:11px;flex-shrink:0}
+  .file-row .fact{display:flex;gap:6px;flex-shrink:0}
+  .file-row .fact button{margin:0;padding:4px 8px;font-size:12px}
+  #repoImagePreview{padding:10px;border:1px solid var(--border);border-radius:8px;margin-top:8px;background:var(--surface2);text-align:center}
+  #repoImagePreview img{max-width:100%;border-radius:8px;display:block;margin:0 auto}
+  #repoImagePreview .cap{font-size:12px;color:var(--muted);margin-top:6px}
+  #aiFixOut{background:var(--surface2);border:1px solid var(--border);border-left:4px solid var(--ac);border-radius:10px;padding:10px;font-family:ui-monospace,monospace;font-size:11px;max-height:320px;overflow-y:auto;margin-top:10px;white-space:pre-wrap;word-break:break-word;max-width:100%;color:var(--text)}
+  #aiFixOut .ok{color:var(--ac)}
+  @media (max-width: 420px){body{padding:10px}.card{padding:12px}button{width:100%}.row>*{flex:1 1 100%}.section-nav button{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<div id="errorBar"></div>
+<h1>LaFabricApp Factory</h1>
+<p class="sub">Fábrica de páginas web, PWA y APK</p>
+<div class="pills">
+  <span class="pill" id="pillSrv">Render: verificando…</span>
+  <span class="pill" id="pillGh">GitHub: no conectado</span>
+  <span class="pill" id="repoEstado">Ingresá token</span>
+</div>
+<nav class="section-nav">
+  <button data-section="c1" class="sel">📝 Crear</button>
+  <button data-section="c2" class="hidden">🔐 Firma</button>
+  <button data-section="cRepos" class="hidden">📁 Repos</button>
+</nav>
+
+<div class="card page-active" id="c1">
+  <h2>Crear app</h2>
+  <h3>🔌 Conexión GitHub</h3>
+  <label for="pat">Token personal (PAT) con permisos repo, workflow y pages</label>
+  <input type="password" id="pat" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+  <div class="row">
+    <button id="bPat">Conectar</button>
+    <button id="bLogout" class="sec hidden">Desconectar</button>
+    <button id="bHealthCheck" class="sec">Probar Render</button>
+    <button id="bDiag" class="sec">Diagnóstico</button>
+  </div>
+  <h3>📝 Proyecto</h3>
+  <label for="fName">Nombre de la app</label>
+  <input type="text" id="fName" placeholder="Mi App">
+  <label for="fRepoSlug">Repo slug (se genera solo)</label>
+  <input type="text" id="fRepoSlug" placeholder="mi-app">
+  <label for="fPackageId">Package ID (Android)</label>
+  <input type="text" id="fPackageId" placeholder="com.lafabricapp.miapp">
+  <div class="row">
+    <div><label for="fVersion">Versión</label><input type="text" id="fVersion" value="v1.0.0"></div>
+    <div><label for="fVersionCode">versionCode</label><input type="number" id="fVersionCode" value="1" min="1"></div>
+  </div>
+  <div class="row">
+    <button id="bSubirVersion" class="sec">↑ Subir versión</button>
+    <button id="bVersionMinor" class="sec">+ Minor</button>
+    <button id="bVersionMajor" class="sec">+ Major</button>
+  </div>
+  <label for="fType">Tipo</label>
+  <select id="fType">
+    <option value="web">Web (GitHub Pages main/root)</option>
+    <option value="apk">APK (Android)</option>
+    <option value="pwa">PWA (web + manifest)</option>
+  </select>
+  <label for="fDistribucion">Distribución</label>
+  <select id="fDistribucion">
+    <option value="prueba">Prueba (firma opcional)</option>
+    <option value="produccion">Producción (firma obligatoria)</option>
+  </select>
+  <label style="margin-top:12px"><input type="checkbox" id="fLite" style="width:auto;margin-right:6px"> APK Lite (sin splash nativo, sin plugins extra — menos peso, ideal para apps que superan 100 MB)</label>
+  <label for="fSplashSize">Tamaño del logo en splash</label>
+  <select id="fSplashSize">
+    <option value="40">Chico (40%)</option>
+    <option value="50">Mediano (50%)</option>
+    <option value="60" selected>Normal (60%)</option>
+    <option value="70">Grande (70%)</option>
+    <option value="80">Muy grande (80%)</option>
+    <option value="90">Casi pantalla completa (90%)</option>
+  </select>
+  <label for="fChangelog">Changelog / notas</label>
+  <input type="text" id="fChangelog" placeholder="Cambios de esta versión">
+  <p class="sub" id="infoRepoFijo" style="margin-top:8px"></p>
+  <h3>📄 HTML</h3>
+  <label for="manualCode">Pegá tu HTML</label>
+  <textarea id="manualCode" placeholder="<!DOCTYPE html>..."></textarea>
+  <div class="row">
+    <div><label for="manualFile">Cargar archivo HTML</label><input type="file" id="manualFile" accept=".html,.htm"></div>
+    <div><label for="fLogo">Logo (PNG/JPG ≥ 1024×1024) — obligatorio solo para APK/PWA</label><input type="file" id="fLogo" accept="image/png,image/jpeg"></div>
+  </div>
+  <img id="logoPrev" alt="Logo">
+  <p class="sub" id="ccCode">0 caracteres</p>
+  <h3>🔐 Firma (antes de crear el repo)</h3>
+  <label><input type="checkbox" id="chkUsarFirma" style="width:auto;margin-right:6px"> Firmar este repo/APK al crearlo</label>
+  <div id="firmaRapidaWrap" class="hidden">
+    <label for="firmaKeystore">Keystore (.jks/.keystore/.p12/.pfx)</label>
+    <input type="file" id="firmaKeystore" accept=".jks,.keystore,.p12,.pfx">
+    <label for="firmaAlias">Alias</label><input type="text" id="firmaAlias" placeholder="mi-alias">
+    <label for="firmaStorePassword">Contraseña del keystore</label><input type="password" id="firmaStorePassword">
+    <label for="firmaKeyPassword">Contraseña de la clave (opcional)</label><input type="password" id="firmaKeyPassword">
+    <label><input type="checkbox" id="chkGuardarFirma" style="width:auto;margin-right:6px" checked> Guardar firma en GitHub Secrets del repo (recomendado)</label>
+    <div id="firmaChips"></div>
+  </div>
+  <h3>🚀 Construir</h3>
+  <div class="row">
+    <button id="bBuild" class="pri">Generar y construir</button>
+    <button id="bCancel" class="sec hidden">Cancelar</button>
+    <button id="bLimpiar" class="sec">🧹 Limpiar</button>
+  </div>
+  <div id="progWrap" class="hidden"><div class="progress"><div id="progBar"></div></div><div id="progTxt" style="font-size:12px;color:var(--muted)"></div></div>
+  <div id="log" class="hidden"></div>
+  <div id="acts" class="hidden" style="margin-top:12px">
+    <a id="aApk" href="#" target="_blank" rel="noopener" class="hidden">⚙ Ver APK en Actions</a>
+    <div class="acts-links">
+      <a id="aSite" href="#" target="_blank" rel="noopener" class="hidden">🌐 Ver sitio</a>
+      <a id="aPages" href="#" target="_blank" rel="noopener" class="hidden">📄 Ver Pages</a>
+      <a id="aRepo" href="#" target="_blank" rel="noopener" class="hidden">📁 Ver repo</a>
+      <a id="aActions" href="#" target="_blank" rel="noopener" class="hidden">⚙ Ver Actions</a>
+    </div>
+  </div>
+  <p id="apkDownloadMsg" class="sub hidden" style="margin-top:8px"></p>
+  <p id="ultBuild" class="sub"></p>
+</div>
+
+<div class="card hidden" id="c2">
+  <h2>🔐 Firma de APK</h2>
+  <p class="sub">Guardá el keystore en GitHub Secrets para usarlo en repos existentes o nuevos.</p>
+  <label for="repoSelectFirma">Repositorio destino (existente)</label>
+  <select id="repoSelectFirma"><option value="">Seleccioná un repositorio…</option></select>
+  <label for="repoNuevoFirma">O escribí un repo nuevo (nombre sin owner/)</label>
+  <input type="text" id="repoNuevoFirma" placeholder="mi-repo-nuevo">
+  <label for="firmaAlias2">Alias</label><input type="text" id="firmaAlias2" placeholder="mi-alias">
+  <label for="firmaStorePassword2">Contraseña del keystore</label><input type="password" id="firmaStorePassword2">
+  <label for="firmaKeyPassword2">Contraseña de la clave (opcional)</label><input type="password" id="firmaKeyPassword2">
+  <label for="firmaKeystore2">Keystore (.jks/.keystore/.p12/.pfx)</label><input type="file" id="firmaKeystore2" accept=".jks,.keystore,.p12,.pfx">
+  <div class="row">
+    <button id="bFirmaGuardar" class="pri">Guardar firma en GitHub Secrets</button>
+    <button id="bFirmaEstado" class="sec">Consultar estado</button>
+    <button id="bFirmaEliminar" class="sec">Eliminar firma guardada</button>
+  </div>
+  <p class="sub" id="firmaGuardadaEstado"></p>
+</div>
+
+<div class="card hidden" id="cRepos">
+  <h2>📁 Repositorios</h2>
+  <label for="repoSelect">Repositorio</label>
+  <select id="repoSelect"><option value="">Seleccioná un repositorio…</option></select>
+  <p class="repo-status" id="repoInfo"></p>
+  <p class="repo-status" id="repoAdvancedStatus"></p>
+  <h3>📂 Archivos del repo</h3>
+  <div class="row" style="margin-bottom:6px"><input type="text" id="repoUploadPath" placeholder="Carpeta destino (ej: src/components) o vacío para raíz"></div>
+  <div id="repoFilesBar">
+    <label for="repoUploadFile" class="btn-like pri">📄 Subir archivo</label>
+    <label for="repoUploadFolder" class="btn-like sec">📁 Subir carpeta</label>
+    <label for="repoUploadZip" class="btn-like sec">🗜️ Subir ZIP</label>
+    <button id="bFilesDeleteSel" class="peligro">🗑️ Borrar seleccionados</button>
+    <button id="bFilesRefresh" class="sec">↻ Refrescar</button>
+  </div>
+  <input type="file" id="repoUploadFile" class="hidden" multiple>
+  <input type="file" id="repoUploadFolder" class="hidden" webkitdirectory directory multiple>
+  <input type="file" id="repoUploadZip" class="hidden" accept=".zip">
+  <div id="repoDrop" class="dropzone">Arrastrá archivos, carpetas o ZIP acá para subir al repo</div>
+  <p class="repo-status" id="repoUploadProgress"></p>
+  <div id="repoFilesList" style="margin-top:8px;max-height:280px;overflow-y:auto;border:1px solid var(--border);border-radius:8px"></div>
+
+  <h3>📄 Archivo seleccionado</h3>
+  <label for="repoPath">Ruta</label><input type="text" id="repoPath">
+  <div class="row">
+    <button id="bRepoLoadFile" class="sec">Cargar</button>
+    <button id="bRepoDownloadFile" class="sec">Descargar</button>
+    <button id="bRepoSaveAdvanced" class="pri">💾 Guardar cambios</button>
+    <button id="bRepoDelete" class="peligro">🗑️ Eliminar repo</button>
+  </div>
+
+  <div class="row" style="margin-top:8px">
+    <button id="bRepoCopyAll" class="sec">📋 Copiar todo</button>
+    <button id="bRepoReplaceAllCode" class="pri">📥 Reemplazar todo el código</button>
+    <button id="bRepoUploadWhole" class="sec">⬆ Subir archivo completo</button>
+  </div>
+  <input type="file" id="repoUploadWholeFile" class="hidden" accept=".html,.htm,.js,.css,.json,.yml,.yaml,.txt,.md">
+  <p class="sub" id="repoWholeMsg"></p>
+
+  <h3>🔍 Buscar y reemplazar</h3>
+  <div class="row" style="margin-top:8px">
+    <input type="text" id="repoSearch" placeholder="Buscar…">
+    <input type="text" id="repoReplace" placeholder="Reemplazar por…">
+  </div>
+  <div class="row">
+    <label style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" id="repoSearchRegex" style="width:auto"> Regex</label>
+    <label style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" id="repoSearchFlex" style="width:auto"> Flexible (ignora espacios/saltos)</label>
+  </div>
+  <div class="row">
+    <button id="bRepoFind" class="sec">🔍 Buscar</button>
+    <button id="bRepoFindPrev" class="sec">⬆ Anterior</button>
+    <button id="bRepoFindNext" class="sec">⬇ Siguiente</button>
+    <button id="bRepoReplaceOne" class="sec">↔ Reemplazar uno</button>
+    <button id="bRepoReplaceAll" class="pri">Reemplazar todo</button>
+  </div>
+  <p class="sub" id="repoSearchMsg"></p>
+
+  <div class="row" style="margin-top:8px">
+    <input type="number" id="repoGoLine" min="1" placeholder="Ir a línea…">
+    <button id="bRepoGoLine" class="sec">🧭 Ir a línea</button>
+  </div>
+
+  <textarea id="repoEditor" style="min-height:260px"></textarea>
+  <div class="row" style="margin-top:8px">
+    <button id="bRepoSaveBottom" class="pri">💾 Guardar cambios</button>
+    <button id="bRepoDiscard" class="sec">↺ Descartar</button>
+  </div>
+  <p class="sub" id="repoUnsavedMsg" style="color:var(--wa)"></p>
+
+  <h3>✂ Reemplazo por marcadores</h3>
+  <p class="sub">Reemplaza todo lo que está entre el texto de inicio y el de fin. Útil para bloques grandes sin depender de que coincida el fragmento completo.</p>
+  <label for="repoMarkerStart">Desde (texto de inicio)</label>
+  <input type="text" id="repoMarkerStart" placeholder="Ej: <script>">
+  <label for="repoMarkerEnd">Hasta (texto de fin)</label>
+  <input type="text" id="repoMarkerEnd" placeholder="Ej: </script>">
+  <label for="repoReplaceBlock">Nuevo bloque</label>
+  <textarea id="repoReplaceBlock" style="min-height:160px" placeholder="Pegá acá el bloque nuevo que reemplaza todo lo que está entre el inicio y el fin"></textarea>
+  <div class="row">
+    <button id="bRepoReplaceBetween" class="pri">✂ Reemplazar entre marcadores</button>
+    <button id="bRepoReplaceSelection" class="sec">📌 Reemplazar selección</button>
+    <button id="bRepoAppendBlock" class="sec">➕ Agregar al final</button>
+    <button id="bRepoPrependBlock" class="sec">➕ Agregar al inicio</button>
+  </div>
+  <p class="sub" id="repoReplaceMsg"></p>
+  <div id="repoImagePreview" class="hidden"></div>
+
+  <h3>⚙️ Actions</h3>
+  <div class="row">
+    <button id="bRepoDeploy" class="sec">↻ Consultar Actions</button>
+    <button id="bRepoDownloadBuild" class="sec">⬇ Descargar última APK</button>
+  </div>
+  <p class="repo-status" id="repoActionsStatus"></p>
+  <p class="sub" id="repoActionsDetails"></p>
+
+  <h3>🤖 Asistente de fallas (IA)</h3>
+  <div id="aiFixWrap">
+    <p class="sub">Analiza el último run fallido y el archivo abierto en el editor, y propone el código corregido.</p>
+    <label for="aiFixCtx">Contexto opcional (qué querés que haga la IA)</label>
+    <input type="text" id="aiFixCtx" placeholder="Ej: solo cambiar el paso de firma del workflow, no tocar el HTML">
+    <div class="row">
+      <button id="bAiFix" class="pri">🤖 Analizar falla con IA</button>
+      <button id="bAiFixCopy" class="sec hidden">📋 Copiar respuesta</button>
+    </div>
+    <div class="row hidden" id="aiFixApplyRow">
+      <button id="bAiFixApply" class="pri">📥 Volcar al editor</button>
+      <button id="bAiFixSave" class="sec">💾 Guardar y recompilar</button>
+    </div>
+    <div id="aiFixOut" class="hidden"></div>
+  </div>
+
+  <h3>🚀 Deploy Render</h3>
+  <div class="row">
+    <select id="renderSvcName"><option value="">Cargando servicios…</option></select>
+    <button id="bRenderServicesRefresh" class="sec">↻</button>
+  </div>
+  <div class="row">
+    <button id="bRenderDeployStatus" class="sec">Ver estado del deploy</button>
+  </div>
+  <p class="sub" id="renderDeployMsg"></p>
+</div>
+
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  var API_FIJA = 'https://lafabricapp-factory-api-v2.onrender.com';
+  var API = API_FIJA;
+  var $ = function(id){ return document.getElementById(id); };
+  function showError(msg){ var bar=$('errorBar'); if(!bar) return; bar.style.display='block'; bar.textContent='Error JS: '+msg; }
+  window.addEventListener('error', function(e){ showError(e.message || String(e)); });
+  window.addEventListener('unhandledrejection', function(e){ showError((e.reason && e.reason.message) || String(e.reason)); });
+
+  var state={}, poll=null, ctl=null, firmaAssets={}, logoNormalizado='', construyendo=false;
+  function toast(msg,tipo){ var t=$('toast'); if(!t) return; t.textContent=msg; t.className='on'+(tipo?' '+tipo:''); clearTimeout(window._tt); window._tt=setTimeout(function(){ t.className=''; },2600); }
+  function escaparHtml(valor){ return String(valor==null?'':valor).replace(/[&<>'"]/g,function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'})[c]; }); }
+  function log(msg,cls){ var el=$('log'); if(!el) return; el.classList.remove('hidden'); var line=document.createElement('div'); if(cls) line.className=cls; line.textContent=msg; el.appendChild(line); el.scrollTop=el.scrollHeight; }
+  function slugify(s){ return (s||'app').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-+|-+$/g,'').toLowerCase()||'app'; }
+  function bytesTxt(n){ if(n<1024) return n+' B'; if(n<1048576) return (n/1024).toFixed(1)+' KB'; return (n/1048576).toFixed(2)+' MB'; }
+  function obtenerToken(){ return sessionStorage.getItem('api_token')||localStorage.getItem('api_token')||''; }
+  function obtenerPatGuardado(){ return sessionStorage.getItem('gh_pat')||localStorage.getItem('gh_pat')||''; }
+  function guardarTokenSeguro(apiTok,patTok){ if(apiTok){ sessionStorage.setItem('api_token',apiTok); localStorage.setItem('api_token',apiTok); } if(patTok!==undefined){ if(patTok){ sessionStorage.setItem('gh_pat',patTok); localStorage.setItem('gh_pat',patTok); } else { sessionStorage.removeItem('gh_pat'); localStorage.removeItem('gh_pat'); } } }
+  function limpiarCredenciales(){ try{ sessionStorage.removeItem('api_token'); sessionStorage.removeItem('gh_pat'); }catch(e){} try{ localStorage.removeItem('api_token'); localStorage.removeItem('gh_pat'); }catch(e){} }
+
+  function fetchConTimeout(url,opts,ms){ var ac=new AbortController(); var ext=opts&&opts.signal; if(ext){ if(ext.aborted) ac.abort(); else ext.addEventListener('abort',function(){ ac.abort(); },{once:true}); } var timer=setTimeout(function(){ ac.abort(); },ms||25000); return fetch(url,Object.assign({},opts,{signal:ac.signal})).finally(function(){ clearTimeout(timer); }); }
+  async function api(path,opts){
+    opts=opts||{};
+    var tok=obtenerToken();
+    opts.headers=Object.assign({},opts.headers);
+    if(tok) opts.headers['Authorization']='Bearer '+tok;
+    var pat=obtenerPatGuardado();
+    if(pat && !opts.headers['x-gh-pat']) opts.headers['x-gh-pat']=pat;
+    var timeout = (path === '/api/build') ? 120000 : 25000;
+    var r=await fetchConTimeout(API+path,opts,timeout);
+    var texto=await r.text();
+    var d={};
+    try{ d=texto?JSON.parse(texto):{}; }catch(e){ d={raw:texto}; }
+    if(!r.ok){
+      if(r.status===413) throw new Error('El archivo es demasiado grande (límite 100MB).');
+      throw new Error(d.error||d.message||('Error '+r.status));
+    }
+    return d;
+  }
+  async function descargarArchivoProtegido(path,filename){
+    var tok=obtenerToken(), pat=obtenerPatGuardado();
+    var url = API+path;
+    if(window.Capacitor){
+      try{
+        var sep=path.indexOf('?')>=0?'&':'?';
+        var urlConTokens=url+sep+'token='+encodeURIComponent(tok)+(pat?'&pat='+encodeURIComponent(pat):'');
+        if(window.Capacitor.Plugins && window.Capacitor.Plugins.Browser){
+          await window.Capacitor.Plugins.Browser.open({ url: urlConTokens });
+          return;
+        }
+      }catch(e){}
+    }
+    var r=await fetchConTimeout(url,{method:'GET',headers:{'Authorization':'Bearer '+tok,'x-gh-pat':pat}},60000);
+    if(!r.ok){ var d=await r.json().catch(function(){return {};}); throw new Error(d.error||('Error descargando ('+r.status+')')); }
+    var blob=await r.blob();
+    var urlObj=URL.createObjectURL(blob);
+    try{
+      var a=document.createElement('a'); a.href=urlObj; a.download=filename||'apk.zip'; document.body.appendChild(a); a.click(); a.remove();
+    } finally {
+      setTimeout(function(){ URL.revokeObjectURL(urlObj); },60000);
+    }
+  }
+
+  async function checkServerHealth(){ var pillSrv=$('pillSrv'); if(!pillSrv) return false; pillSrv.textContent='Render: verificando…'; pillSrv.className='pill'; try{ var r=await fetchConTimeout(API+'/health',{method:'GET'},12000); if(r.ok){ pillSrv.textContent='Render: OK'; pillSrv.classList.add('on'); pillSrv.classList.remove('err'); return true; } }catch(e){} try{ var r2=await fetchConTimeout(API+'/api/state',{method:'GET'},15000); if(r2.ok||r2.status===401){ pillSrv.textContent='Render: OK'; pillSrv.classList.add('on'); pillSrv.classList.remove('err'); return true; } }catch(e){} pillSrv.textContent='Render: caído'; pillSrv.classList.remove('on'); pillSrv.classList.add('err'); return false; }
+
+  async function refresh(){
+    var errConex=false;
+    var pill=$('pillGh'); if(!pill) return;
+    pill.textContent='GitHub: consultando…'; pill.className='pill';
+    try{ state=await api('/api/state'); }catch(e){ state={}; errConex=true; }
+    if(errConex){ pill.textContent='GitHub: sin conexión'; pill.classList.remove('on'); pill.classList.add('err'); }
+    else { pill.textContent='GitHub: '+(state.github?state.login:'no'); pill.classList.toggle('on',!!state.github); pill.classList.remove('err'); }
+    if($('c2')) $('c2').classList.toggle('hidden',!state.github);
+    if($('cRepos')) $('cRepos').classList.toggle('hidden',!state.github);
+    document.querySelectorAll('.section-nav [data-section="c2"],[data-section="cRepos"]').forEach(function(b){ b.classList.toggle('hidden',!state.github); });
+    if($('bLogout')) $('bLogout').classList.toggle('hidden',!state.github);
+    if($('repoEstado')){ $('repoEstado').textContent=state.github?'GitHub conectado':'Ingresá token'; $('repoEstado').classList.toggle('on',!!state.github); }
+    if(state.github){ await cargarRepositorios(); }
+  }
+
+  function logoDeArchivo(file){ return new Promise(function(res,rej){ var img=new Image(); img.onload=function(){ var c=document.createElement('canvas'); c.width=1024; c.height=1024; var x=c.getContext('2d'),k=Math.max(1024/img.width,1024/img.height),w=img.width*k,h=img.height*k; x.clearRect(0,0,1024,1024); x.drawImage(img,(1024-w)/2,(1024-h)/2,w,h); res(c.toDataURL('image/png')); }; img.onerror=function(){ rej(new Error('Formato de imagen no soportado')); }; img.src=URL.createObjectURL(file); }); }
+
+  var CAMPOS_FORM=['fName','fRepoSlug','fPackageId','fVersion','fVersionCode','fChangelog','fType','fDistribucion','fSplashSize'];
+  function capturarEstadoFormulario(){ var o={}; CAMPOS_FORM.forEach(function(id){ var el=$(id); if(el) o[id]=el.value; }); if($('fLite')) o.fLite = $('fLite').checked; return o; }
+  function guardarForm(){ try{ localStorage.setItem('lf_form', JSON.stringify(capturarEstadoFormulario())); }catch(e){} }
+  function aplicarDatosFormulario(o){ if(!o) return; CAMPOS_FORM.forEach(function(id){ var el=$(id); if(el && o[id]!=null) el.value=o[id]; }); if($('fLite') && o.fLite != null) $('fLite').checked = !!o.fLite; sincronizarIdentidadProyecto(false); actualizarContadores(); }
+  function cargarForm(){ try{ aplicarDatosFormulario(JSON.parse(localStorage.getItem('lf_form')||'{}')); }catch(e){ console.warn('cargarForm', e); } }
+  function actualizarContadores(){ if($('ccCode')) $('ccCode').textContent=($('manualCode').value||'').length+' caracteres'; }
+  function normalizarPackageId(raw,repoSlug){ var clean=String(raw||'').toLowerCase().replace(/[^a-z0-9._]/g,'').replace(/\.{2,}/g,'.').replace(/^\.+|\.+$|\s+/g,''); if(clean.includes('.')) return clean; var base=slugify(repoSlug||clean||'app').replace(/-/g,'')||'app'; return 'com.lafabricapp.'+base; }
+  function sincronizarIdentidadProyecto(forzarDesdeNombre){ var nombre=($('fName')&&$('fName').value||'').trim(); if(forzarDesdeNombre||!($('fRepoSlug')&&$('fRepoSlug').value||'').trim()){ if(nombre&&$('fRepoSlug')) $('fRepoSlug').value=slugify(nombre); } var repo=slugify(($('fRepoSlug')&&$('fRepoSlug').value)||nombre||'app'); if(forzarDesdeNombre||!($('fPackageId')&&$('fPackageId').value||'').trim()){ if($('fPackageId')) $('fPackageId').value=normalizarPackageId('',($('fPackageId')&&$('fPackageId').value)||repo); } var pkg=normalizarPackageId($('fPackageId')&&$('fPackageId').value,repo); var vc=Math.max(1,parseInt($('fVersionCode')&&$('fVersionCode').value,10)||1); if($('infoRepoFijo')) $('infoRepoFijo').textContent='Repo fijo: '+repo+' · Package ID: '+pkg+' · versionCode: '+vc; }
+  function ajustarSemver(ver,parte){ var m=String(ver||'v1.0.0').match(/^(v?)(\d+)\.(\d+)(?:\.(\d+))?/); if(!m) return 'v1.0.0'; var a=+m[2],b=+m[3],c=+(m[4]||0); if(parte==='major'){a++;b=0;c=0;} else if(parte==='minor'){b++;c=0;} else c++; return m[1]+a+'.'+b+'.'+c; }
+  function subirSemver(ver){ var m=String(ver||'v1.0.0').trim().match(/^(.*?)(\d+)(\D*)$/); if(!m) return 'v1.0.1'; return m[1]+(parseInt(m[2],10)+1)+m[3]; }
+  function aplicarVersion(parte){ if($('fVersion')) $('fVersion').value=ajustarSemver($('fVersion').value,parte); if($('fVersionCode')) $('fVersionCode').value=String(Math.max(1,parseInt($('fVersionCode').value,10)||1)+1); sincronizarIdentidadProyecto(false); guardarForm(); toast('Nueva versión: '+$('fVersion').value,'ok'); }
+
+  function limpiarFormulario(){
+    ['fName','fRepoSlug','fPackageId','fChangelog','manualCode'].forEach(function(id){ if($(id)) $(id).value=''; });
+    if($('fVersion')) $('fVersion').value='v1.0.0';
+    if($('fVersionCode')) $('fVersionCode').value='1';
+    if($('fType')) $('fType').value='web';
+    if($('fDistribucion')) $('fDistribucion').value='prueba';
+    if($('fSplashSize')) $('fSplashSize').value='60';
+    if($('fLite')) $('fLite').checked=false;
+    if($('manualFile')) $('manualFile').value='';
+    if($('fLogo')) $('fLogo').value='';
+    if($('firmaKeystore')) $('firmaKeystore').value='';
+    if($('firmaAlias')) $('firmaAlias').value='';
+    if($('firmaStorePassword')) $('firmaStorePassword').value='';
+    if($('firmaKeyPassword')) $('firmaKeyPassword').value='';
+    if($('chkUsarFirma')) $('chkUsarFirma').checked=false;
+    if($('firmaRapidaWrap')) $('firmaRapidaWrap').classList.add('hidden');
+    if($('firmaChips')) $('firmaChips').innerHTML='';
+    if($('logoPrev')){ $('logoPrev').style.display='none'; $('logoPrev').src=''; }
+    if($('log')){ $('log').innerHTML=''; $('log').classList.add('hidden'); }
+    if($('acts')) $('acts').classList.add('hidden');
+    if($('apkDownloadMsg')) $('apkDownloadMsg').classList.add('hidden');
+    if($('progWrap')) $('progWrap').classList.add('hidden');
+    if($('ultBuild')) $('ultBuild').textContent='';
+    ['aApk','aSite','aPages','aRepo','aActions'].forEach(function(i){ var el=$(i); if(el) el.classList.add('hidden'); });
+    logoNormalizado=''; firmaAssets={}; actualizarContadores(); localStorage.removeItem('lf_form'); toast('Formulario limpio ✓','ok');
+  }
+
+  var reposCache=[], repoSelectedFullName=localStorage.getItem('lf_selected_repo')||'', repoSelectedType='';
+  var repoMatches=[], repoMatchIdx=-1;
+  var repoActionsTimer=null, repoActionsAbort=null, repoActionsChecking=false;
+  var repoEditorOriginal='';
+
+  function repoSeleccionado(){ var full=repoSelectedFullName||($('repoSelect')&&$('repoSelect').value); return reposCache.find(function(r){ return r.fullName===full; })||null; }
+  function repoEsArchivo(tipo){ return tipo==='blob'||tipo==='file'; }
+  function repoEsCarpeta(tipo){ return tipo==='tree'||tipo==='folder'||tipo==='directory'; }
+  function limpiarRutaRepo(raw){ return String(raw||'').trim().replace(/\\/g,'/').replace(/^\/+|\/+$/g,'').split('/').filter(function(x){ return x&&x!=='.'&&x!=='..'; }).join('/'); }
+  function nombreRepoSeguro(nombre){ var n=String(nombre||'').trim().replace(/\\/g,'/').split('/').pop(); if(!n||n==='.'||n==='..'||/[<>:"|?*\x00-\x1F]/.test(n)) return ''; return n; }
+  function repoStatus(t,cls){ if(!$('repoAdvancedStatus')) return; $('repoAdvancedStatus').textContent=t; $('repoAdvancedStatus').className='repo-status'+(cls?' '+cls:''); }
+
+  function marcarCambiosSinGuardar(){
+    var ta=$('repoEditor'); if(!ta) return;
+    var msg=$('repoUnsavedMsg');
+    var cambiado = ta.value !== repoEditorOriginal;
+    if(msg){ msg.textContent = cambiado ? '● Cambios sin guardar' : ''; msg.style.color = cambiado ? 'var(--wa)' : 'var(--muted)'; }
+    if($('bRepoSaveBottom')) $('bRepoSaveBottom').disabled = !cambiado;
+    if($('bRepoSaveAdvanced')) $('bRepoSaveAdvanced').disabled = !cambiado;
+  }
+  function hayCambiosSinGuardar(){ return $('repoEditor') && $('repoEditor').value !== repoEditorOriginal; }
+
+  async function cargarRepositorios(){
+    try{
+      var lista=await api('/api/repos');
+      reposCache=Array.isArray(lista)?lista:(lista.repos||[]);
+      var opts='<option value="">Seleccioná un repositorio…</option>'+reposCache.map(function(r){ return '<option value="'+escaparHtml(r.fullName)+'">'+escaparHtml(r.fullName)+'</option>'; }).join('');
+      if($('repoSelect')) $('repoSelect').innerHTML=opts;
+      if($('repoSelectFirma')) $('repoSelectFirma').innerHTML=opts;
+    }catch(e){ toast('Repos: '+e.message,'err'); }
+  }
+
+  function renderRepoFiles(entries){
+    var box=$('repoFilesList'); if(!box) return;
+    if(!entries||!entries.length){ box.innerHTML='<div class="file-row"><span class="fpath">Repositorio vacío.</span></div>'; return; }
+    box.innerHTML=entries.map(function(x){
+      var tipo=repoEsCarpeta(x.type)?'dir':'file';
+      return '<div class="file-row" data-path="'+escaparHtml(x.path)+'" data-type="'+escaparHtml(tipo)+'">'+
+        '<input type="checkbox" class="fcheck">'+
+        '<span class="fpath">'+(tipo==='dir'?'📁':'📄')+' '+escaparHtml(x.path)+'</span>'+
+        '<span class="fsize">'+(x.size?bytesTxt(x.size):'')+'</span>'+
+        '<span class="fact">'+(tipo==='file'?'<button class="sec fopen">Abrir</button>':'')+'</span></div>';
+    }).join('');
+    box.querySelectorAll('.file-row').forEach(function(row){
+      var path=row.dataset.path, tipo=row.dataset.type;
+      var btn=row.querySelector('.fopen');
+      if(btn) btn.onclick=function(){ if(hayCambiosSinGuardar() && !window.confirm('Hay cambios sin guardar. ¿Descartarlos?')) return; $('repoPath').value=path; repoSelectedType='blob'; cargarRepoArchivo(); };
+      row.querySelector('.fpath').onclick=function(){ if(tipo==='file'){ if(hayCambiosSinGuardar() && !window.confirm('Hay cambios sin guardar. ¿Descartarlos?')) return; $('repoPath').value=path; repoSelectedType='blob'; cargarRepoArchivo(); } else { $('repoUploadPath').value=path; toast('Carpeta destino: '+path,'ok'); } };
+    });
+  }
+
+  async function cargarArbolRepo(){
+    var item=repoSeleccionado(); if(!item) return toast('Seleccioná un repositorio.','err');
+    var parts=item.fullName.split('/'), o=parts[0], r=parts[1];
+    try{
+      var d=await api('/api/repos/'+encodeURIComponent(o)+'/'+encodeURIComponent(r)+'/tree?ref='+encodeURIComponent(item.defaultBranch||'main'));
+      var fuente=Array.isArray(d)?d:(d.entries||d.tree||d.files||d.data||[]);
+      var unicas={};
+      fuente.map(function(x){ var tipo=x.type||x.kind||(x.children?'tree':(x.download_url||x.content||x.encoding?'blob':'')); return Object.assign({},x,{path:String(x.path||x.name||'').replace(/^\/+|\/+$/g,''),type:tipo,size:x.size||0}); }).filter(function(x){ return x.path; }).forEach(function(x){ var ant=unicas[x.path]; if(!ant||repoEsCarpeta(x.type)||!repoEsCarpeta(ant.type)) unicas[x.path]=x; });
+      var rows=Object.keys(unicas).map(function(k){ return unicas[k]; }).sort(function(a,b){ var da=a.path.split('/').length,db=b.path.split('/').length; return da-db||a.path.localeCompare(b.path); });
+      renderRepoFiles(rows);
+    }catch(e){ if($('repoFilesList')) $('repoFilesList').textContent='No se pudo leer el árbol: '+e.message; }
+  }
+
+  function esImagen(path){ return /\.(png|jpe?g|gif|webp|svg|bmp|ico|avif)$/i.test(path||''); }
+  function mimeImagen(ruta){ var ext=String(ruta||'').split('.').pop().toLowerCase(); return ({png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',bmp:'image/bmp',ico:'image/x-icon',avif:'image/avif'})[ext]||'application/octet-stream'; }
+  async function mostrarImagenRepo(path, base64){
+    var box=$('repoImagePreview'); if(!box) return;
+    box.classList.remove('hidden');
+    var src = base64 && !/^data:image\//i.test(base64) ? ('data:'+mimeImagen(path)+';base64,'+String(base64).replace(/\s+/g,'')) : base64;
+    box.innerHTML = '<img src="'+src+'" alt="Vista previa de '+escaparHtml(path)+'"><div class="cap">'+escaparHtml(path)+'</div>';
+  }
+
+  async function cargarRepoArchivo(){
+    var item=repoSeleccionado(), path=($('repoPath').value||'').trim(); if(!item||!path) return toast('Seleccioná repo y ruta de archivo.','err');
+    var parts=item.fullName.split('/'), o=parts[0], r=parts[1];
+    var branch=((($('repoMode')&&$('repoMode').value==='review')?$('repoBranch').value:(item.defaultBranch||'main'))||'main').trim();
+    try{
+      var d=await api('/api/repos/'+encodeURIComponent(o)+'/'+encodeURIComponent(r)+'/file?path='+encodeURIComponent(path)+'&ref='+encodeURIComponent(branch));
+      if(esImagen(path)){
+        $('repoEditor').classList.add('hidden');
+        await mostrarImagenRepo(path, d.contentBase64 || (d.content ? btoa(unescape(encodeURIComponent(d.content))) : ''));
+        repoStatus('Imagen cargada: '+path,'ok');
+        repoEditorOriginal=''; marcarCambiosSinGuardar();
+        return;
+      }
+      $('repoImagePreview').classList.add('hidden');
+      $('repoEditor').classList.remove('hidden');
+      $('repoEditor').value = d.content || '';
+      repoEditorOriginal = $('repoEditor').value;
+      if($('repoSearch')) $('repoSearch').value='';
+      if($('repoReplace')) $('repoReplace').value='';
+      if($('repoSearchMsg')) $('repoSearchMsg').textContent='';
+      repoMatches=[]; repoMatchIdx=-1;
+      repoStatus('Cargado '+path+' en rama '+branch,'ok');
+      marcarCambiosSinGuardar();
+    }catch(e){ repoStatus('No se pudo cargar: '+e.message,'err'); }
+  }
+
+  async function guardarArchivoRepo(){
+    var item=repoSeleccionado(), path=($('repoPath').value||'').trim();
+    if(!item||!path) return toast('Seleccioná repo y ruta.','err');
+    if(!hayCambiosSinGuardar()) return toast('No hay cambios para guardar','wa');
+    var parts=item.fullName.split('/'), o=parts[0], r=parts[1];
+    try{
+      var branch=($('repoMode')&&$('repoMode').value==='review')?($('repoBranch').value.trim()||('lafabricapp-revision-'+Date.now())):(item.defaultBranch||'main');
+      var d=await api('/api/repos/'+encodeURIComponent(o)+'/'+encodeURIComponent(r)+'/update',{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          mode:($('repoMode')&&$('repoMode').value)||'direct',
+          path:path,
+          content:$('repoEditor').value,
+          branch:branch,
+          message:($('repoCommitMsg')&&$('repoCommitMsg').value)||'Actualización desde LaFabricApp'
+        })
+      });
+      repoStatus('Guardado en '+branch+'. Commit: '+(d.commit||''),'ok');
+      toast('Guardado ✓','ok');
+      repoEditorOriginal = $('repoEditor').value;
+      marcarCambiosSinGuardar();
+    }catch(e){
+      repoStatus('No se guardó: '+e.message,'err');
+      toast(e.message,'err');
+    }
+  }
+
+  function leerArchivoBase64(file){ return new Promise(function(resolve,reject){ var rd=new FileReader(); rd.onload=function(){ resolve(String(rd.result).split(',')[1]||''); }; rd.onerror=function(){ reject(rd.error||new Error('No se pudo leer '+file.name)); }; rd.readAsDataURL(file); }); }
+  function leerArrayBuffer(file){ return new Promise(function(resolve,reject){ var rd=new FileReader(); rd.onload=function(){ resolve(rd.result); }; rd.onerror=function(){ reject(rd.error||new Error('No se pudo leer '+file.name)); }; rd.readAsArrayBuffer(file); }); }
+  async function abrirZipSeguro(file){ if(!window.JSZip) throw new Error('JSZip no disponible'); var buffer=await leerArrayBuffer(file); return await JSZip.loadAsync(buffer,{checkCRC32:false,createFolders:true}); }
+
+  function destinoPath(fileName, relPath){ var dir=limpiarRutaRepo($('repoUploadPath')&&$('repoUploadPath').value||''); var name=nombreRepoSeguro(fileName); var rel=relPath?limpiarRutaRepo(relPath):''; if(rel){ var partes=rel.split('/'); if(partes.length>1){ partes[0]=name; var sub=partes.join('/'); return dir?dir+'/'+sub:sub; } } return dir?dir+'/'+name:name; }
+
+  async function subirArchivos(lista, conRutas){
+    var item=repoSeleccionado(); if(!item) return toast('Seleccioná un repositorio.','err');
+    if(!lista||!lista.length) return;
+    var parts=item.fullName.split('/'), o=parts[0], r=parts[1];
+    var branch=((($('repoMode')&&$('repoMode').value==='review')?$('repoBranch').value.trim():(item.defaultBranch||'main'))||'main');
+    if(lista.length===1 && !conRutas){
+      var f=lista[0]; var path=destinoPath(f.name,''); var raw=await leerArchivoBase64(f);
+      await api('/api/repos/'+encodeURIComponent(o)+'/'+encodeURIComponent(r)+'/upload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:path,contentBase64:raw,branch:branch,message:'Subir '+path})});
+      toast('Archivo subido ✓','ok');
+    } else {
+      var payload=[];
+      for(var i=0;i<lista.length;i++){ var f2=lista[i]; var rel=conRutas?(f2.webkitRelativePath||f2.relativePath||f2.name):''; var path2=destinoPath(f2.name,rel); payload.push({path:path2,contentBase64:await leerArchivoBase64(f2)}); }
+      await api('/api/repos/'+encodeURIComponent(o)+'/'+encodeURIComponent(r)+'/upload-batch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({files:payload,branch:branch,message:'Subir '+payload.length+' archivos'})});
+      toast(payload.length+' archivos subidos ✓','ok');
+    }
+    await cargarArbolRepo();
+  }
+
+  async function borrarSeleccionados(){
+    var item=repoSeleccionado(); if(!item) return toast('Seleccioná un repositorio.','err');
+    var checks=document.querySelectorAll('#repoFilesList .fcheck:checked');
+    if(!checks.length) return toast('Marcá al menos un archivo o carpeta para borrar','err');
+    var partes=item.fullName.split('/'), o=partes[0], r=partes[1];
+    var branch=((($('repoMode')&&$('repoMode').value==='review')?$('repoBranch').value.trim():(item.defaultBranch||'main'))||'main');
+    if(!window.confirm('¿Borrar '+checks.length+' elemento(s) del repo?')) return;
+    var listado=null; try{ var tree=await api('/api/repos/'+encodeURIComponent(o)+'/'+encodeURIComponent(r)+'/tree?ref='+encodeURIComponent(branch)); listado=(tree.entries||[]); }catch(e){}
+    var borrados=0, fallos=0;
+    for(var i=0;i<checks.length;i++){
+      var row=checks[i].closest('.file-row'); var path=row.dataset.path; var tipo=row.dataset.type;
+      if(tipo==='dir'){
+        var dentro=(listado||[]).filter(function(x){ return repoEsArchivo(x.type)&&String(x.path||'').startsWith(path+'/'); }).map(function(x){ return x.path; });
+        if(dentro.length===0){ toast('La carpeta '+path+' está vacía (GitHub no guarda carpetas vacías).','wa'); continue; }
+        for(var k=0;k<dentro.length;k++){ try{ await api('/api/repos/'+encodeURIComponent(o)+'/'+encodeURIComponent(r)+'/file',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:dentro[k],branch:branch,message:'Eliminar '+dentro[k]})}); borrados++; }catch(e){ fallos++; } }
+      } else {
+        try{ await api('/api/repos/'+encodeURIComponent(o)+'/'+encodeURIComponent(r)+'/file',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:path,branch:branch,message:'Eliminar '+path})}); borrados++; }catch(e){ fallos++; }
+      }
+    }
+    toast(borrados+' archivo(s) borrado(s)'+(fallos?', '+fallos+' fallo(s)':''), borrados?'ok':'wa');
+    await cargarArbolRepo();
+  }
+
+  function construirRegex(q, usaRegex, usaFlex){
+    if(!q) return null;
+    if(usaRegex){
+      try{ return new RegExp(q, 'gim'); }
+      catch(e){ toast('Regex inválida: '+e.message,'err'); return null; }
+    }
+    if(usaFlex){
+      var esc = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+      try{ return new RegExp(esc, 'gim'); }
+      catch(e){ return null; }
+    }
+    return new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gim');
+  }
+
+  function repoBuscarCoincidencias(){
+    var code = $('repoEditor').value || '';
+    var q = $('repoSearch').value || '';
+    var usaRegex = $('repoSearchRegex').checked;
+    var usaFlex = $('repoSearchFlex') && $('repoSearchFlex').checked;
+    repoMatches = []; repoMatchIdx = -1;
+    if(!q){ if($('repoSearchMsg')) $('repoSearchMsg').textContent=''; return []; }
+    var re = construirRegex(q, usaRegex, usaFlex);
+    if(!re){ if($('repoSearchMsg')) $('repoSearchMsg').textContent=''; return []; }
+    var m;
+    while((m = re.exec(code)) && repoMatches.length < 5000){
+      repoMatches.push({ index: m.index, len: m[0].length, text: m[0] });
+      if(m[0] === '') re.lastIndex++;
+    }
+    if($('repoSearchMsg')) $('repoSearchMsg').textContent = repoMatches.length ? (repoMatches.length + ' coincidencia(s)') : 'Sin coincidencias';
+    return repoMatches;
+  }
+
+  function repoSeleccionarMatch(idx){
+    if(!repoMatches.length) return;
+    if(idx < 0) idx = repoMatches.length - 1;
+    if(idx >= repoMatches.length) idx = 0;
+    repoMatchIdx = idx;
+    var m = repoMatches[idx], ta = $('repoEditor');
+    ta.focus();
+    ta.setSelectionRange(m.index, m.index + m.len);
+    var lineas = ta.value.slice(0, m.index).split('\n').length;
+    ta.scrollTop = Math.max(0, (lineas - 6) * 18);
+    if($('repoSearchMsg')) $('repoSearchMsg').textContent = 'Coincidencia ' + (idx + 1) + '/' + repoMatches.length;
+  }
+
+  function repoBuscarSiguiente(){ var matches = repoBuscarCoincidencias(); if(!matches.length) return; repoSeleccionarMatch(repoMatchIdx + 1); }
+  function repoBuscarAnterior(){ var matches = repoBuscarCoincidencias(); if(!matches.length) return; repoSeleccionarMatch(repoMatchIdx - 1); }
+
+  function repoReemplazarUno(){
+    if(!repoMatches.length || repoMatchIdx < 0) return repoBuscarSiguiente();
+    var m = repoMatches[repoMatchIdx], rep = $('repoReplace').value || '', ta = $('repoEditor'), code = ta.value;
+    ta.value = code.slice(0, m.index) + rep + code.slice(m.index + m.len);
+    actualizarContadores(); guardarForm(); marcarCambiosSinGuardar();
+    repoBuscarCoincidencias();
+    if(repoMatches.length) repoSeleccionarMatch(Math.min(repoMatchIdx, repoMatches.length - 1));
+    toast('Reemplazado ✓','ok');
+  }
+
+  function repoReemplazarTodos(){
+    var q = $('repoSearch').value || '';
+    if(!q) return;
+    var usaRegex = $('repoSearchRegex').checked;
+    var usaFlex = $('repoSearchFlex') && $('repoSearchFlex').checked;
+    var re = construirRegex(q, usaRegex, usaFlex);
+    if(!re) return;
+    var ta = $('repoEditor'), code = ta.value;
+    var count = (code.match(re) || []).length;
+    if(!count) return toast('Sin coincidencias','wa');
+    var rep = $('repoReplace').value || '';
+    ta.value = code.replace(re, rep);
+    actualizarContadores(); guardarForm(); marcarCambiosSinGuardar();
+    toast(count + ' reemplazo(s) realizados ✓','ok');
+    repoBuscarCoincidencias();
+  }
+
+  function irALinea(){
+    var n = parseInt($('repoGoLine').value, 10);
+    if(!n || n < 1) return toast('Número de línea inválido','err');
+    var ta = $('repoEditor');
+    var lines = ta.value.split('\n');
+    if(n > lines.length) return toast('La línea ' + n + ' no existe (máx ' + lines.length + ')','err');
+    var pos = 0;
+    for(var i = 0; i < n - 1; i++) pos += lines[i].length + 1;
+    ta.focus();
+    ta.setSelectionRange(pos, pos + lines[n - 1].length);
+    ta.scrollTop = Math.max(0, (n - 6) * 18);
+    toast('Línea ' + n,'ok');
+  }
+
+  function reemplazarEntreMarcadores(){
+    var inicio = $('repoMarkerStart').value;
+    var fin = $('repoMarkerEnd').value;
+    var nuevo = $('repoReplaceBlock').value;
+    var msg = $('repoReplaceMsg');
+    if(!inicio || !fin){ if(msg) msg.textContent='Completá inicio y fin'; return toast('Completá inicio y fin','err'); }
+    var code = $('repoEditor').value;
+    var i = code.indexOf(inicio);
+    if(i === -1){ if(msg) msg.textContent='No encontré el texto de inicio'; return toast('No encontré el inicio','err'); }
+    var j = code.indexOf(fin, i + inicio.length);
+    if(j === -1){ if(msg) msg.textContent='No encontré el texto de fin después del inicio'; return toast('No encontré el fin','err'); }
+    var nuevoCode = code.slice(0, i) + nuevo + code.slice(j + fin.length);
+    $('repoEditor').value = nuevoCode;
+    marcarCambiosSinGuardar();
+    if(msg) msg.textContent='Reemplazo hecho. Tocá Guardar cambios para aplicar.';
+    toast('Reemplazo hecho, guardá para aplicar','ok');
+  }
+
+  function reemplazarSeleccionActual(){
+    var ta = $('repoEditor');
+    var start = ta.selectionStart, end = ta.selectionEnd;
+    var msg = $('repoReplaceMsg');
+    if(start === end){ if(msg) msg.textContent='Seleccioná primero el tramo en el editor'; return toast('Seleccioná el tramo a reemplazar','err'); }
+    var nuevo = $('repoReplaceBlock').value;
+    ta.value = ta.value.slice(0, start) + nuevo + ta.value.slice(end);
+    marcarCambiosSinGuardar();
+    if(msg) msg.textContent='Selección reemplazada. Tocá Guardar cambios para aplicar.';
+    toast('Selección reemplazada, guardá para aplicar','ok');
+  }
+
+  function agregarBloqueFinal(){
+    var nuevo = $('repoReplaceBlock').value;
+    if(!nuevo) return toast('Pegá el bloque en "Nuevo bloque"','err');
+    $('repoEditor').value = $('repoEditor').value + nuevo;
+    marcarCambiosSinGuardar();
+    toast('Bloque agregado al final','ok');
+  }
+  function agregarBloqueInicio(){
+    var nuevo = $('repoReplaceBlock').value;
+    if(!nuevo) return toast('Pegá el bloque en "Nuevo bloque"','err');
+    $('repoEditor').value = nuevo + $('repoEditor').value;
+    marcarCambiosSinGuardar();
+    toast('Bloque agregado al inicio','ok');
+  }
+
+  function detenerConsultaRepoActions(){ if(repoActionsTimer){ clearTimeout(repoActionsTimer); repoActionsTimer=null; } if(repoActionsAbort){ try{ repoActionsAbort.abort(); }catch(e){} repoActionsAbort=null; } repoActionsChecking=false; if($('bRepoDeploy')){ $('bRepoDeploy').disabled=false; $('bRepoDeploy').textContent='↻ Consultar Actions'; } }
+
+  async function mostrarDetallesRun(repoRuns, runId, destino){
+    try{
+      var det=await api('/api/run-details?repo='+encodeURIComponent(repoRuns)+'&run_id='+encodeURIComponent(runId));
+      if(!det) return;
+      if(destino==='log'){
+        if(det.annotations&&det.annotations.length){ det.annotations.forEach(function(a){ log('❌ '+(a.title||'')+' · '+(a.message||'')+(a.path?' ['+a.path+':'+a.start_line+']':''),'er'); }); } else { log('Sin annotations de GitHub para este run.','wa'); }
+        if(det.failedSteps&&det.failedSteps.length){ det.failedSteps.forEach(function(s){ log('❌ Paso fallido: '+s.job+' → '+s.step,'er'); }); }
+        if(det.logText){ log('--- Primeras líneas del log ---','wa'); det.logText.split('\n').slice(0,200).forEach(function(l){ if(l.trim()) log(l,'wa'); }); }
+        if(det.workflows&&det.workflows.length){ log('Workflows en el repo: '+det.workflows.map(function(w){ return w.name; }).join(', '),'wa'); }
+      } else if(destino==='repos'){
+        var el=$('repoActionsDetails'); if(el){ var txt=''; if(det.annotations&&det.annotations.length) txt+=det.annotations.map(function(a){ return '❌ '+(a.title||'')+' · '+(a.message||''); }).join('\n')+'\n'; if(det.failedSteps&&det.failedSteps.length) txt+=det.failedSteps.map(function(s){ return '❌ Paso fallido: '+s.job+' → '+s.step; }).join('\n'); el.textContent=txt||'Sin detalles disponibles.'; }
+      }
+    }catch(e){ if(destino==='log') log('No se pudieron obtener detalles: '+e.message,'wa'); else if($('repoActionsDetails')) $('repoActionsDetails').textContent='No se pudieron obtener detalles: '+e.message; }
+  }
+
+  async function consultarRepoDeploy(){
+    var item=repoSeleccionado(); if(!item) return toast('Seleccioná un repositorio.','err');
+    if(repoActionsChecking){
+      detenerConsultaRepoActions();
+      if($('repoActionsStatus')) $('repoActionsStatus').textContent='Seguimiento detenido.';
+      return;
+    }
+    repoActionsChecking=true;
+    if($('bRepoDeploy')){ $('bRepoDeploy').textContent='⏹ Detener seguimiento'; }
+    var started=Date.now(), maxWait=15*60*1000, ultimoEstado='';
+
+    async function revisar(){
+      if(!repoActionsChecking) return;
+      repoActionsAbort=new AbortController();
+      var timeout=setTimeout(function(){ if(repoActionsAbort) repoActionsAbort.abort(); },12000);
+      try{
+        var d=await api('/api/runs?repo='+encodeURIComponent(item.fullName),{signal:repoActionsAbort.signal});
+        var el=$('repoActionsStatus');
+        if(d.none){
+          el.textContent='Actions: todavía no hay ejecuciones. Reintentando…';
+        } else {
+          var est = d.conclusion || d.status || 'desconocido';
+          if(est !== ultimoEstado){
+            ultimoEstado = est;
+            log('Actions → ' + est, (est==='success'?'ok':(est==='failure'||est==='cancelled')?'er':'wa'));
+          }
+          var repoUrl='https://github.com/'+item.fullName;
+          var actionsUrl=repoUrl+'/actions';
+          el.innerHTML='Actions: '+escaparHtml(est)+(d.html_url?' · <a href="'+escaparHtml(d.html_url)+'" target="_blank" rel="noopener">ver run</a>':'')+(d.artifact?'\nArtefacto: '+escaparHtml(d.artifact.name):'')+'\n<a href="'+actionsUrl+'" target="_blank" rel="noopener">⚙ Abrir Actions del repo</a>';
+
+          if(d.status === 'completed' && d.conclusion){
+            if(d.conclusion === 'success') toast('Actions terminó: success ✓','ok');
+            else if(d.conclusion === 'cancelled') toast('Actions terminó: cancelado','wa');
+            else toast('Actions terminó: '+d.conclusion,'err');
+            if(d.conclusion !== 'success' && d.id) await mostrarDetallesRun(item.fullName, d.id, 'repos');
+            if(d.conclusion !== 'success' && $('aiFixWrap')) $('aiFixWrap').classList.remove('hidden');
+            detenerConsultaRepoActions();
+            return;
+          }
+        }
+        if(Date.now()-started>=maxWait){
+          if($('repoActionsStatus')) $('repoActionsStatus').textContent += '\nTiempo agotado.';
+          detenerConsultaRepoActions();
+          return;
+        }
+        repoActionsTimer=setTimeout(revisar, 6000);
+      }catch(e){
+        var el2=$('repoActionsStatus');
+        if(el2) el2.textContent='No se pudo consultar: '+e.message+'\nReintentando…';
+        if(Date.now()-started>=maxWait){ detenerConsultaRepoActions(); return; }
+        repoActionsTimer=setTimeout(revisar, 8000);
+      } finally { clearTimeout(timeout); repoActionsAbort=null; }
+    }
+    revisar();
+  }
+
+  async function descargarUltimoBuildRepo(){
+    var item=repoSeleccionado(); if(!item) return toast('Seleccioná un repositorio.','err');
+    var btn=$('bRepoDownloadBuild');
+    if(btn){ btn.disabled=true; btn.textContent='⏳ Buscando APK…'; }
+    try{
+      var d=await api('/api/runs?repo='+encodeURIComponent(item.fullName));
+      if(d.none) throw new Error('No hay ejecuciones recientes.');
+      if(d.status !== 'completed') throw new Error('La última ejecución todavía está en curso ('+(d.status||'')+').');
+      if(d.conclusion !== 'success') throw new Error('Última ejecución: '+(d.conclusion||'sin resultado'));
+      if(!d.artifact||!d.artifact.downloadUrl) throw new Error('Sin artefacto descargable.');
+      var m=String(d.artifact.downloadUrl).match(/^\/api\/artifact\/([^/]+)\/([^/]+)\/([^/?#]+)/);
+      if(!m) throw new Error('URL de artefacto inesperada');
+      var tr=await api('/api/artifact-token',{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({owner:m[1],repo:m[2],id:m[3]})
+      });
+      if(!tr||!tr.url) throw new Error('El server no devolvió URL de descarga (¿falta redeploy?)');
+      if(window.Capacitor){
+        try{
+          if(window.Capacitor.Plugins && window.Capacitor.Plugins.Browser){
+            await window.Capacitor.Plugins.Browser.open({url:tr.url});
+          } else { window.open(tr.url,'_system'); }
+        }catch(e){ window.open(tr.url,'_system'); }
+      } else {
+        var a=document.createElement('a');
+        a.href=tr.url; a.download=item.name+'-apk.zip';
+        document.body.appendChild(a); a.click(); a.remove();
+      }
+      toast('Descarga iniciada ✓','ok');
+    }catch(e){
+      repoStatus('No se pudo descargar la última APK: '+e.message,'err');
+      toast(e.message,'err');
+    }finally{
+      if(btn){ btn.disabled=false; btn.textContent='⬇ Descargar última APK'; }
+    }
+  }
+
+  // ====== Asistente de fallas IA ======
+  var AI_FREE = ['openrouter/free','deepseek/deepseek-chat:free','google/gemini-2.0-flash-exp:free','meta-llama/llama-3.2-11b-vision-instruct:free','qwen/qwen2.5-vl-32b-instruct:free'];
+  var aiFixLast = '';
+
+  function aiKey(){ return (localStorage.getItem('lf_ai_key') || '').trim(); }
+  function aiModel(){ return localStorage.getItem('lf_ai_model') || 'auto'; }
+
+  function extraerBloqueCodigo(texto){
+    var t = String(texto || '');
+    var m = t.match(/(REEMPLAZO_TOTAL|REEMPLAZO_PARCIAL|INSERTAR_FINAL|INSERTAR_INICIO)\s*:?[\s\S]*?```[a-zA-Z0-9_-]*\n([\s\S]*?)```/);
+    if(m){
+      var modo = m[1];
+      var codigo = m[2];
+      var desde = '', hasta = '';
+      if(modo === 'REEMPLAZO_PARCIAL'){
+        var d = t.match(/DESDE:\s*([\s\S]*?)\nHASTA:\s*([\s\S]*?)\n```/);
+        if(d){ desde = d[1].trim(); hasta = d[2].trim(); }
+      }
+      return { modo: modo, codigo: codigo, desde: desde, hasta: hasta };
+    }
+    var m2 = t.match(/```[a-zA-Z0-9_-]*\n([\s\S]*?)```/);
+    if(m2) return { modo:'total', codigo:m2[1], desde:'', hasta:'' };
+    return null;
+  }
+
+  function aplicarFixIA(){
+    var bloque = extraerBloqueCodigo(aiFixLast);
+    if(!bloque){ toast('La IA no devolvió un bloque de código reconocible','err'); return; }
+    var ta = $('repoEditor'); if(!ta) return;
+    var actual = ta.value || '';
+    if(bloque.modo === 'total'){
+      if(!window.confirm('La IA propone reemplazar TODO el archivo. ¿Aplicar?')) return;
+      ta.value = bloque.codigo;
+    } else if(bloque.modo === 'parcial'){
+      if(!bloque.desde || !bloque.hasta){ toast('Bloque parcial sin DESDE/HASTA','err'); return; }
+      var i = actual.indexOf(bloque.desde);
+      if(i < 0){ toast('No encontré el texto DESDE en el archivo','err'); return; }
+      var j = actual.indexOf(bloque.hasta, i + bloque.desde.length);
+      if(j < 0){ toast('No encontré el texto HASTA después de DESDE','err'); return; }
+      if(!window.confirm('La IA propone reemplazar un tramo parcial. ¿Aplicar?')) return;
+      ta.value = actual.slice(0, i) + bloque.codigo + actual.slice(j + bloque.hasta.length);
+    } else if(bloque.modo === 'final'){
+      ta.value = actual + bloque.codigo;
+    } else if(bloque.modo === 'inicio'){
+      ta.value = bloque.codigo + actual;
+    }
+    marcarCambiosSinGuardar();
+    toast('Bloque volcado al editor. Revisá y guardá.','ok');
+  }
+
+  async function analizarFallaIA(){
+    var item = repoSeleccionado(); if(!item) return toast('Seleccioná un repositorio.','err');
+    var key = aiKey(); if(!key) return toast('Cargá tu API key de OpenRouter en Ajustes','err');
+    var ctx = ($('aiFixCtx') && $('aiFixCtx').value || '').trim();
+    var out = $('aiFixOut'); var btn = $('bAiFix');
+    if(out){ out.classList.remove('hidden'); out.textContent = 'Recolectando contexto...'; }
+    if(btn){ btn.disabled = true; }
+
+    try{
+      var d = await api('/api/runs?repo=' + encodeURIComponent(item.fullName));
+      var pasoFallido = '', annotations = [], logTxt = '';
+      if(d && !d.none && d.id){
+        var det = await api('/api/run-details?repo=' + encodeURIComponent(item.fullName) + '&run_id=' + encodeURIComponent(d.id));
+        if(det){
+          if(det.failedSteps && det.failedSteps.length) pasoFallido = det.failedSteps.map(function(s){ return s.job + ' → ' + s.step; }).join('; ');
+          if(det.annotations && det.annotations.length) annotations = det.annotations.map(function(a){ return (a.title || '') + ': ' + (a.message || '') + (a.path ? ' [' + a.path + ':' + a.start_line + ']' : ''); });
+          if(det.logText) logTxt = det.logText.split('\n').slice(-150).join('\n');
+        }
+      }
+
+      var archivo = ($('repoPath') && $('repoPath').value || '').trim();
+      var contenido = ($('repoEditor') && $('repoEditor').value || '');
+
+      var sys = 'Sos un asistente de programación y DevOps. Analizá la falla de un build de GitHub Actions y proponé una corrección concreta. Respondé en español rioplatense. Estructura obligatoria:\n1) Explicación breve de la causa.\n2) Un bloque de código con la corrección, precedido por uno de estos encabezados según corresponda:\nREEMPLAZO_TOTAL: (si hay que reemplazar todo el archivo)\nREEMPLAZO_PARCIAL: (si es un tramo; agregar DESDE: <texto inicial> y HASTA: <texto final>)\nINSERTAR_FINAL: (si hay que agregar al final)\nINSERTAR_INICIO: (si hay que agregar al inicio)\n3) Una línea con "NOTAS:" para advertencias o pasos manuales.';
+      var user = 'Repo: ' + item.fullName + '\nRama: ' + (item.defaultBranch || 'main') + '\n' +
+        (pasoFallido ? 'Paso fallido: ' + pasoFallido + '\n' : '') +
+        (annotations.length ? 'Annotations:\n' + annotations.join('\n') + '\n' : '') +
+        (logTxt ? 'Últimas 150 líneas del log:\n' + logTxt + '\n' : '') +
+        (archivo ? 'Archivo abierto en el editor (' + archivo + '):\n' + contenido + '\n' : '') +
+        (ctx ? 'Contexto/instrucción del usuario: ' + ctx + '\n' : '') +
+        'Proponé el cambio mínimo necesario para que el build funcione. Si el archivo abierto no es el involucrado, indicá qué archivo tocar.';
+
+      var models = aiModel() === 'auto' ? AI_FREE : [aiModel()];
+      var ok = false, usado = '', err = '';
+      for(var i = 0; i < models.length; i++){
+        var m = models[i];
+        try{
+          if(out) out.textContent = 'Probando modelo: ' + m + '...';
+          var r = await fetchConTimeout('https://openrouter.ai/api/v1/chat/completions', {
+            method:'POST',
+            headers:{
+              'Content-Type':'application/json',
+              'Authorization':'Bearer ' + key,
+              'HTTP-Referer':'https://lafabricapp.local',
+              'X-Title':'LaFabricApp Factory'
+            },
+            body: JSON.stringify({ model: m, messages:[{role:'system', content:sys},{role:'user', content:user}] })
+          }, 60000);
+          if(!r.ok){ err = 'HTTP ' + r.status; continue; }
+          var data = await r.json();
+          var text = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+          if(text){ aiFixLast = text; usado = m; ok = true; break; }
+        }catch(e){ err = (e && e.message) || 'Error de red'; }
+      }
+      if(btn) btn.disabled = false;
+      if(!ok){
+        if(out) out.textContent = 'No se pudo obtener respuesta (' + err + '). Probá otro modelo o revisá la API key.';
+        return;
+      }
+      if(out){ out.classList.remove('hidden'); out.textContent = 'Respuesta (' + usado + '):\n\n' + aiFixLast; }
+      if($('bAiFixCopy')) $('bAiFixCopy').classList.remove('hidden');
+      if($('aiFixApplyRow')) $('aiFixApplyRow').classList.remove('hidden');
+      toast('Análisis listo','ok');
+    }catch(e){
+      if(btn) btn.disabled = false;
+      if(out) out.textContent = 'Error: ' + e.message;
+    }
+  }
+
+  function setConstruyendo(on){ construyendo=on; if($('bBuild')){ $('bBuild').disabled=on; $('bBuild').innerHTML=on?'<span class="spinner"></span> Construyendo…':'Generar y construir'; } if($('bCancel')) $('bCancel').classList.toggle('hidden',!on); }
+
+  async function hacerBuild(){
+    if(construyendo) return;
+    clearTimeout(poll); if(ctl) ctl.abort();
+    var appName=$('fName').value.trim();
+    var repoSlug=slugify($('fRepoSlug').value||appName);
+    var packageId=($('fPackageId').value||'').trim()||('com.lafabricapp.'+repoSlug);
+    var version=($('fVersion').value||'v1.0.0').trim();
+    var versionCode=Math.max(1,parseInt($('fVersionCode').value,10)||1);
+    var type=$('fType').value;
+    var dist=$('fDistribucion').value;
+    var lite=!!($('fLite')&&$('fLite').checked);
+    var code=$('manualCode').value.trim();
+    var splashScale=Math.max(20,Math.min(95,parseInt(($('fSplashSize')&&$('fSplashSize').value)||'60',10)||60));
+    if(appName.length<2) return toast('Nombre de app inválido','err');
+    if(!code) return toast('Pegá tu HTML','err');
+    if(type!=='web' && !$('fLogo').files[0]) return toast('Subí un logo (obligatorio para APK/PWA)','err');
+    if(!obtenerPatGuardado()) return toast('Conectá GitHub primero','err');
+
+    var usarFirma=$('chkUsarFirma')&&$('chkUsarFirma').checked;
+    var alias=$('firmaAlias')?$('firmaAlias').value.trim():'';
+    var storePass=$('firmaStorePassword')?$('firmaStorePassword').value:'';
+    var keyPass=$('firmaKeyPassword')?$('firmaKeyPassword').value:'';
+    var firmaFile=$('firmaKeystore')&&$('firmaKeystore').files[0];
+
+    if(dist==='produccion' && type!=='web' && (!usarFirma || !firmaFile)) return toast('Para Producción tenés que activar “Firmar este repo/APK” y cargar el keystore antes de crear el repo.','err');
+    if(usarFirma && firmaFile && (!alias || !storePass)) return toast('Completá alias y contraseña del keystore','err');
+
+    var signing=null;
+    if(usarFirma && firmaFile){ var b64=await new Promise(function(res){ var r=new FileReader(); r.onload=function(){ res(String(r.result).split(',')[1]); }; r.readAsDataURL(firmaFile); }); signing={enabled:true,alias:alias,storePassword:storePass,keyPassword:keyPass||storePass,keystoreFiles:{}}; signing.keystoreFiles[firmaFile.name]='data:application/octet-stream;base64,'+b64; }
+
+    var logo=null; if($('fLogo').files[0]) logo=logoNormalizado||await logoDeArchivo($('fLogo').files[0]);
+    var body={mode:'manual',type:type,distributionTarget:dist,appName:appName,version:version,versionCode:versionCode,repoSlug:repoSlug,packageId:packageId,manualCode:code,logo:logo,splashLogoScale:splashScale,assets:{},privateRepo:false,signing:signing,lite:lite};
+    if(logo) body.assets={'logo.png':logo,'icon.png':logo,'icon-only.png':logo};
+
+    setConstruyendo(true);
+    if($('log')){ $('log').innerHTML=''; $('log').classList.remove('hidden'); }
+    if($('progWrap')) $('progWrap').classList.remove('hidden');
+    if($('acts')) $('acts').classList.add('hidden');
+    if($('apkDownloadMsg')) $('apkDownloadMsg').classList.add('hidden');
+    ctl=new AbortController();
+    function setProg(pct,txt){ if($('progBar')) $('progBar').style.width=pct+'%'; if($('progTxt')) $('progTxt').textContent=txt||''; }
+    setProg(10,'Creando repo, guardando firma y subiendo archivos…');
+    if(lite) log('Modo Lite activado: sin splash nativo, sin plugins extra, menos peso.', 'ok');
+
+    try{
+      var startedAt=Date.now();
+      var r=await api('/api/build',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal});
+      var repoRuns=String(r.repo||'').replace(/^https?:\/\/github\.com\//,'');
+      if(!repoRuns) throw new Error('El servidor no devolvió el repo');
+      log('✓ Repo: '+repoRuns,'ok');
+      if(r.firmaGuardada) log('✓ Firma guardada en GitHub Secrets','ok');
+      if(r.workflowTriggered===false) log('⚠ Workflow no se disparó automáticamente: '+(r.workflowReason||'motivo desconocido')+'. Disparalo manualmente desde Actions.','wa');
+      var repoUrl=r.repoUrl||('https://github.com/'+repoRuns);
+      var actionsUrl=repoUrl+'/actions';
+      if($('aRepo')){ $('aRepo').href=repoUrl; $('aRepo').classList.remove('hidden'); }
+      if($('aActions')){ $('aActions').href=actionsUrl; $('aActions').classList.remove('hidden'); }
+      if(r.siteUrl&&$('aSite')){ $('aSite').href=r.siteUrl; $('aSite').classList.remove('hidden'); }
+      if(r.pagesUrl&&$('aPages')){ $('aPages').href=r.pagesUrl; $('aPages').classList.remove('hidden'); }
+      if($('acts')) $('acts').classList.remove('hidden');
+
+      try { await cargarRepositorios(); } catch(e) {}
+      setTimeout(function(){ try{ cargarRepositorios(); }catch(e){} }, 2500);
+      if(r.repo){
+        var sel=$('repoSelect');
+        if(sel && !Array.from(sel.options).some(function(o){ return o.value===r.repo; })){
+          var opt=document.createElement('option');
+          opt.value=r.repo; opt.textContent=r.repo;
+          sel.appendChild(opt);
+        }
+        if(sel) sel.value=r.repo;
+        repoSelectedFullName=r.repo;
+        localStorage.setItem('lf_selected_repo',r.repo);
+        if($('cRepos') && !$('cRepos').classList.contains('hidden')){
+          try{ await cargarArbolRepo(); }catch(e){}
+        }
+      }
+
+      if(r.webOnly||type==='web'){ setProg(100,'Listo ✓'); log('✓ Web publicada en GitHub Pages','ok'); if($('apkDownloadMsg')){ $('apkDownloadMsg').classList.remove('hidden'); $('apkDownloadMsg').textContent='✓ Web creada. Tocá “Ver sitio” o “Ver Pages”.'; } toast('Web lista ✓','ok'); setConstruyendo(false); return; }
+      if(r.workflowError){ log('⚠ '+r.workflowError,'wa'); if($('apkDownloadMsg')){ $('apkDownloadMsg').classList.remove('hidden'); $('apkDownloadMsg').textContent='⚠ '+r.workflowError; } setConstruyendo(false); return; }
+
+      setProg(30,'Esperando Actions…');
+      var fallos=0, detenido=false, consultando=false;
+      function finalizar(){ detenido=true; clearTimeout(poll); setConstruyendo(false); }
+      async function revisar(){
+        if(detenido||consultando) return; consultando=true;
+        try{
+          var run=await api('/api/runs?repo='+encodeURIComponent(repoRuns)+'&after='+encodeURIComponent(new Date(startedAt).toISOString()));
+          if(run&&run.none){ fallos=0; return; } fallos=0;
+          if(run.status==='queued'||run.status==='in_progress'){ setProg(60,'Compilando ('+run.status+')…'); return; }
+          if(run.conclusion==='success'&&run.artifact&&run.artifact.downloadUrl){
+            setProg(100,'Listo ✓'); log('✓ APK lista','ok');
+            if($('aApk')){
+              $('aApk').textContent='⬇ Descargar APK (ZIP)';
+              $('aApk').classList.add('btn-apk');
+              $('aApk').classList.remove('hidden');
+              $('aApk').href='#';
+              $('aApk').onclick=async function(ev){
+                ev.preventDefault();
+                try{
+                  $('aApk').textContent='⏳ Preparando descarga…';
+                  var m = String(run.artifact.downloadUrl).match(/^\/api\/artifact\/([^/]+)\/([^/]+)\/([^/?#]+)/);
+                  if(!m) throw new Error('URL de artefacto inesperada');
+                  var tr = await api('/api/artifact-token', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({ owner: m[1], repo: m[2], id: m[3] })
+                  });
+                  if(!tr || !tr.url) throw new Error('No se obtuvo la URL de descarga');
+                  if (window.Capacitor) {
+                    try{
+                      if (window.Capacitor.Plugins && window.Capacitor.Plugins.Browser) {
+                        await window.Capacitor.Plugins.Browser.open({ url: tr.url });
+                      } else {
+                        window.open(tr.url, '_system');
+                      }
+                    }catch(e){ window.open(tr.url, '_system'); }
+                  } else {
+                    var a = document.createElement('a');
+                    a.href = tr.url; a.download = repoSlug + '-apk.zip';
+                    document.body.appendChild(a); a.click(); a.remove();
+                  }
+                  $('aApk').textContent='⬇ Descargar APK (ZIP)';
+                  toast('Descarga iniciada','ok');
+                }catch(e){
+                  $('aApk').textContent='⬇ Descargar APK (ZIP)';
+                  toast('Error descarga: '+e.message,'err');
+                }
+              };
+            }
+            if($('acts')) $('acts').classList.remove('hidden');
+            if($('apkDownloadMsg')){
+              $('apkDownloadMsg').classList.remove('hidden');
+              var extra = (type==='pwa' && r.siteUrl) ? ' La APK también se publicó en la web: <a href="'+r.siteUrl+'downloads/app.apk" target="_blank" rel="noopener">'+r.siteUrl+'downloads/app.apk</a>' : '';
+              $('apkDownloadMsg').innerHTML='✓ Compilación lista. Tocá “Descargar APK (ZIP)”.'+extra+(lite?' (modo Lite)':'');
+            }
+            toast('APK lista ✓','ok'); finalizar(); return;
+          }
+          if(run.conclusion&&run.conclusion!=='success'){
+            log('✗ Compilación: '+run.conclusion,'er');
+            if($('aActions')){ $('aActions').href=actionsUrl; $('aActions').classList.remove('hidden'); }
+            if($('acts')) $('acts').classList.remove('hidden');
+            if($('apkDownloadMsg')){ $('apkDownloadMsg').classList.remove('hidden'); $('apkDownloadMsg').innerHTML='✗ Build falló ('+run.conclusion+'). <a href="'+actionsUrl+'" target="_blank" rel="noopener">⚙ Abrir Actions</a>'; }
+            if(run.id) await mostrarDetallesRun(repoRuns, run.id, 'log');
+            toast('La compilación falló ('+run.conclusion+')','err'); finalizar(); return;
+          }
+        }catch(e){
+          if(e&&e.name==='AbortError'){ consultando=false; return; }
+          fallos++;
+          if(fallos>=60){ log('✗ No se pudo consultar: '+e.message,'er'); finalizar(); return; }
+        } finally { consultando=false; if(!detenido) poll=setTimeout(revisar, 8000); }
+      }
+      poll=setTimeout(revisar, 8000);
+    }catch(e){
+      if(e.name!=='AbortError') log('✗ '+e.message,'er');
+      else log('✗ Tiempo agotado esperando al servidor (build)','er');
+      setConstruyendo(false);
+      if($('progWrap')) $('progWrap').classList.add('hidden');
+    }
+  }
+
+  function hook(id,ev,fn){ var el=$(id); if(el) el.addEventListener(ev,fn); }
+  hook('fName','input',function(){ if(!$('fRepoSlug').dataset.manual){ $('fRepoSlug').value=$('fName').value.trim()?slugify($('fName').value):''; if(!$('fPackageId').dataset.manual){ $('fPackageId').value=$('fRepoSlug').value?normalizarPackageId('',$('fRepoSlug').value):''; } } sincronizarIdentidadProyecto(false); guardarForm(); });
+  hook('fRepoSlug','input',function(){ $('fRepoSlug').dataset.manual='1'; if(!$('fPackageId').dataset.manual) $('fPackageId').value=normalizarPackageId('',$('fRepoSlug').value); sincronizarIdentidadProyecto(false); guardarForm(); });
+  hook('fPackageId','input',function(){ $('fPackageId').dataset.manual='1'; sincronizarIdentidadProyecto(false); guardarForm(); });
+  hook('fVersionCode','input',function(){ sincronizarIdentidadProyecto(false); guardarForm(); });
+  hook('fType','change',function(){
+    if($('fType').value==='web'){ logoNormalizado=''; if($('logoPrev')){ $('logoPrev').style.display='none'; $('logoPrev').src=''; } if($('fLogo')) $('fLogo').value=''; }
+    guardarForm();
+  });
+  hook('fDistribucion','change',function(){ guardarForm(); });
+  hook('fLite','change',function(){ guardarForm(); });
+  hook('fSplashSize','change',function(){ guardarForm(); });
+  hook('manualCode','input',function(){ actualizarContadores(); guardarForm(); });
+
+  if($('bBuild')) $('bBuild').onclick=hacerBuild;
+  if($('bCancel')) $('bCancel').onclick=function(){ if(ctl) ctl.abort(); clearTimeout(poll); poll=null; setConstruyendo(false); if($('progWrap')) $('progWrap').classList.add('hidden'); log('⛔ Cancelado','wa'); };
+  if($('bLimpiar')) $('bLimpiar').onclick=limpiarFormulario;
+  if($('bSubirVersion')) $('bSubirVersion').onclick=function(){ var vcActual=Math.max(1,parseInt($('fVersionCode').value,10)||1); var vcNuevo=vcActual+1; $('fVersionCode').value=String(vcNuevo); $('fVersion').value=subirSemver($('fVersion').value); sincronizarIdentidadProyecto(false); guardarForm(); toast('Actualización lista: '+$('fVersion').value,'ok'); };
+  if($('bVersionMinor')) $('bVersionMinor').onclick=function(){ aplicarVersion('minor'); };
+  if($('bVersionMajor')) $('bVersionMajor').onclick=function(){ aplicarVersion('major'); };
+  if($('manualFile')) $('manualFile').onchange=function(e){ var f=e.target.files[0]; if(!f) return; var rd=new FileReader(); rd.onload=function(){ $('manualCode').value=rd.result; actualizarContadores(); guardarForm(); }; rd.readAsText(f); };
+  if($('fLogo')) $('fLogo').onchange=async function(e){ var f=e.target.files[0]; if(!f){ logoNormalizado=''; if($('logoPrev')){ $('logoPrev').style.display='none'; } return; } try{ logoNormalizado=await logoDeArchivo(f); if($('logoPrev')){ $('logoPrev').src=logoNormalizado; $('logoPrev').style.display='block'; } toast('Logo cargado ✓','ok'); }catch(err){ toast('No se pudo procesar el logo: '+err.message,'err'); } };
+  if($('chkUsarFirma')) $('chkUsarFirma').onchange=function(){ if($('firmaRapidaWrap')) $('firmaRapidaWrap').classList.toggle('hidden', !$('chkUsarFirma').checked); };
+  if($('firmaKeystore')) $('firmaKeystore').onchange=async function(e){ var f=e.target.files[0]; if(!f) return; var b64=await new Promise(function(res){ var r=new FileReader(); r.onload=function(){ res(r.result); }; r.readAsDataURL(f); }); firmaAssets={}; firmaAssets[f.name]=b64; if($('firmaChips')) $('firmaChips').innerHTML='<span class="chip">🔐 '+escaparHtml(f.name)+'</span>'; toast('Keystore cargado','ok'); };
+
+  if($('bPat')) $('bPat').onclick=async function(){ var btn=$('bPat'), val=$('pat').value.trim(); if(!val||val.length<10){ toast('Token inválido','err'); return; } btn.disabled=true; btn.textContent='Conectando…'; try{ var r=await api('/api/token',{method:'POST',headers:{'Content-Type':'application/json','x-gh-pat':val},body:JSON.stringify({token:val})}); guardarTokenSeguro(r.token||r.api_token||val,val); await refresh(); $('pat').value=''; toast('Conectado como '+r.login+' ✓','ok'); }catch(e){ toast(e.message,'err'); } finally{ btn.disabled=false; btn.textContent='Conectar'; } };
+  if($('bLogout')) $('bLogout').onclick=async function(){ if(!window.confirm('¿Borrar credenciales locales?')) return; limpiarCredenciales(); await refresh(); toast('Desconectado','ok'); };
+  if($('bHealthCheck')) $('bHealthCheck').onclick=async function(){ var ok=await checkServerHealth(); toast(ok?'Render OK ✓':'Render caído', ok?'ok':'err'); };
+  if($('bDiag')) $('bDiag').onclick=async function(){ try{ var h=await fetch(API+'/health').then(function(r){return r.text();}).catch(function(e){ return 'ERR '+e.message; }); toast('Diag: JS OK · Render: '+h.slice(0,80), 'ok'); }catch(e){ toast('Diag error: '+e.message,'err'); } };
+
+  if($('repoSelect')) $('repoSelect').onchange=function(){
+    if(hayCambiosSinGuardar() && !window.confirm('Hay cambios sin guardar. ¿Descartarlos?')) return;
+    repoSelectedFullName=$('repoSelect').value;
+    if(repoSelectedFullName) localStorage.setItem('lf_selected_repo',repoSelectedFullName); else localStorage.removeItem('lf_selected_repo');
+    repoSelectedType=''; repoEditorOriginal=''; marcarCambiosSinGuardar();
+    var x=repoSeleccionado(); if(x){ repoStatus(x.fullName+' · rama: '+(x.defaultBranch||'main')); cargarArbolRepo(); }
+  };
+  if($('bFilesRefresh')) $('bFilesRefresh').onclick=cargarArbolRepo;
+  if($('bFilesDeleteSel')) $('bFilesDeleteSel').onclick=borrarSeleccionados;
+  if($('repoUploadFile')) $('repoUploadFile').onchange=async function(e){ var files=Array.from(e.target.files||[]); e.target.value=''; if(!files.length) return; if($('repoUploadProgress')) $('repoUploadProgress').textContent='Subiendo '+files.length+' archivo(s)…'; try{ await subirArchivos(files,false); if($('repoUploadProgress')) $('repoUploadProgress').textContent='✓ Listo'; }catch(err){ if($('repoUploadProgress')) $('repoUploadProgress').textContent='Error: '+err.message; toast(err.message,'err'); } };
+  if($('repoUploadFolder')) $('repoUploadFolder').onchange=async function(e){
+    if(window.Capacitor){ toast('Subir carpeta no está disponible en la app; usá ZIP o archivos sueltos.','wa'); e.target.value=''; return; }
+    var files=Array.from(e.target.files||[]); e.target.value=''; if(!files.length) return; if($('repoUploadProgress')) $('repoUploadProgress').textContent='Subiendo carpeta ('+files.length+' archivo/s)…'; try{ await subirArchivos(files,true); if($('repoUploadProgress')) $('repoUploadProgress').textContent='✓ Carpeta subida'; }catch(err){ if($('repoUploadProgress')) $('repoUploadProgress').textContent='Error: '+err.message; toast(err.message,'err'); }
+  };
+  if($('repoUploadZip')) $('repoUploadZip').onchange=async function(e){ var f=e.target.files[0]; e.target.value=''; if(!f) return; try{ if($('repoUploadProgress')) $('repoUploadProgress').textContent='Leyendo ZIP…'; var zip=await abrirZipSeguro(f); var files=[]; var keys=Object.keys(zip.files); for(var i=0;i<keys.length;i++){ var name=keys[i]; if(zip.files[name].dir||name.startsWith('__MACOSX/')) continue; var blob=await zip.files[name].async('blob'); blob.name=name.split('/').pop(); try{ Object.defineProperty(blob,'webkitRelativePath',{value:name,configurable:true}); }catch(_){} files.push(blob); } if(!files.length) throw new Error('ZIP vacío'); await subirArchivos(files,true); if($('repoUploadProgress')) $('repoUploadProgress').textContent='✓ ZIP subido ('+files.length+' archivo/s)'; }catch(err){ if($('repoUploadProgress')) $('repoUploadProgress').textContent='Error ZIP: '+err.message; toast(err.message,'err'); } };
+
+  if($('bRepoLoadFile')) $('bRepoLoadFile').onclick=function(){ if(hayCambiosSinGuardar() && !window.confirm('Hay cambios sin guardar. ¿Descartarlos?')) return; cargarRepoArchivo(); };
+  if($('bRepoSaveAdvanced')) $('bRepoSaveAdvanced').onclick=guardarArchivoRepo;
+  if($('bRepoSaveBottom')) $('bRepoSaveBottom').onclick=guardarArchivoRepo;
+  if($('bRepoDiscard')) $('bRepoDiscard').onclick=function(){ $('repoEditor').value=repoEditorOriginal; marcarCambiosSinGuardar(); toast('Cambios descartados','ok'); };
+  if($('repoEditor')) $('repoEditor').addEventListener('input', marcarCambiosSinGuardar);
+
+  if($('bRepoCopyAll')) $('bRepoCopyAll').onclick=async function(){
+    try{ await navigator.clipboard.writeText($('repoEditor').value || ''); toast('Código copiado ✓','ok'); }
+    catch(e){ $('repoEditor').select(); try{ document.execCommand('copy'); toast('Código copiado ✓','ok'); } catch(err){ toast('No se pudo copiar','err'); } }
+  };
+  if($('bRepoReplaceAllCode')) $('bRepoReplaceAllCode').onclick=function(){
+    var nuevo = prompt('Pegá el código nuevo (reemplaza TODO el archivo actual).\n\nPara pegar un bloque grande, mejor usá "Subir archivo completo".');
+    if(nuevo == null) return;
+    if(!window.confirm('¿Reemplazar todo el contenido del archivo por el nuevo? Se guarda cuando toques Guardar cambios.')) return;
+    $('repoEditor').value = nuevo;
+    marcarCambiosSinGuardar();
+    if($('repoWholeMsg')) $('repoWholeMsg').textContent='Código reemplazado en el editor. Tocá Guardar cambios para aplicar.';
+    toast('Código reemplazado, guardá para aplicar','ok');
+  };
+  if($('bRepoUploadWhole')) $('bRepoUploadWhole').onclick=function(){ $('repoUploadWholeFile').click(); };
+  if($('repoUploadWholeFile')) $('repoUploadWholeFile').onchange=async function(e){
+    var f = e.target.files && e.target.files[0]; e.target.value='';
+    if(!f) return;
+    if(!window.confirm('¿Reemplazar el contenido del editor con "'+f.name+'"?')) return;
+    try{
+      var texto = await new Promise(function(res,rej){ var rd=new FileReader(); rd.onload=function(){ res(String(rd.result||'')); }; rd.onerror=function(){ rej(rd.error||new Error('No se pudo leer')); }; rd.readAsText(f); });
+      $('repoEditor').value = texto;
+      marcarCambiosSinGuardar();
+      if($('repoWholeMsg')) $('repoWholeMsg').textContent='Archivo cargado en el editor: '+f.name+'. Tocá Guardar cambios para aplicar.';
+      toast('Archivo cargado, guardá para aplicar','ok');
+    }catch(err){ toast('Error leyendo archivo: '+err.message,'err'); }
+  };
+
+  if($('bRepoDownloadFile')) $('bRepoDownloadFile').onclick=async function(){ var item=repoSeleccionado(), path=($('repoPath').value||'').trim(); if(!item||!path) return toast('Seleccioná repo y ruta.','err'); var parts=item.fullName.split('/'), o=parts[0], r=parts[1], branch=((($('repoMode')&&$('repoMode').value==='review')?$('repoBranch').value.trim():(item.defaultBranch||'main'))||'main'); try{ var d=await api('/api/repos/'+encodeURIComponent(o)+'/'+encodeURIComponent(r)+'/file?path='+encodeURIComponent(path)+'&ref='+encodeURIComponent(branch)); var blob=new Blob([d.content||''],{type:'application/octet-stream'}), a=document.createElement('a'); var u=URL.createObjectURL(blob); a.href=u; a.download=path.split('/').pop()||'archivo'; a.click(); setTimeout(function(){ URL.revokeObjectURL(u); },5000); toast('Descarga iniciada ✓','ok'); }catch(e){ toast('No se pudo descargar: '+e.message,'err'); } };
+  if($('bRepoDelete')) $('bRepoDelete').onclick=async function(){ var item=repoSeleccionado(); if(!item) return toast('Seleccioná un repositorio.','err'); if(!window.confirm('Esta acción es permanente. ¿Eliminar '+item.fullName+'?')) return; var parts=item.fullName.split('/'); try{ await api('/api/repos/'+encodeURIComponent(parts[0])+'/'+encodeURIComponent(parts[1]),{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({confirm:item.fullName})}); await cargarRepositorios(); toast('Repo eliminado ✓','ok'); }catch(e){ toast(e.message,'err'); } };
+
+  if($('bRepoFind')) $('bRepoFind').onclick=repoBuscarSiguiente;
+  if($('bRepoFindPrev')) $('bRepoFindPrev').onclick=repoBuscarAnterior;
+  if($('bRepoFindNext')) $('bRepoFindNext').onclick=repoBuscarSiguiente;
+  if($('bRepoReplaceOne')) $('bRepoReplaceOne').onclick=repoReemplazarUno;
+  if($('bRepoReplaceAll')) $('bRepoReplaceAll').onclick=repoReemplazarTodos;
+  if($('repoSearch')) $('repoSearch').onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); repoBuscarSiguiente(); } };
+  if($('repoSearchRegex')) $('repoSearchRegex').onchange=function(){ repoBuscarCoincidencias(); };
+  if($('repoSearchFlex')) $('repoSearchFlex').onchange=function(){ repoBuscarCoincidencias(); };
+  if($('bRepoGoLine')) $('bRepoGoLine').onclick=irALinea;
+  if($('repoGoLine')) $('repoGoLine').onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); irALinea(); } };
+
+  if($('bRepoReplaceBetween')) $('bRepoReplaceBetween').onclick=reemplazarEntreMarcadores;
+  if($('bRepoReplaceSelection')) $('bRepoReplaceSelection').onclick=reemplazarSeleccionActual;
+  if($('bRepoAppendBlock')) $('bRepoAppendBlock').onclick=agregarBloqueFinal;
+  if($('bRepoPrependBlock')) $('bRepoPrependBlock').onclick=agregarBloqueInicio;
+
+  if($('bAiFix')) $('bAiFix').onclick=analizarFallaIA;
+  if($('bAiFixCopy')) $('bAiFixCopy').onclick=function(){ if(aiFixLast) copyText(aiFixLast); };
+  if($('bAiFixApply')) $('bAiFixApply').onclick=aplicarFixIA;
+  if($('bAiFixSave')) $('bAiFixSave').onclick=async function(){
+    if(!hayCambiosSinGuardar()) return toast('No hay cambios para guardar','wa');
+    await guardarArchivoRepo();
+    toast('Guardado. El push dispara el workflow.','ok');
+  };
+
+  function copyText(txt){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ toast('Copiado'); }, function(){ fbCopy(txt); });
+    } else fbCopy(txt);
+  }
+  function fbCopy(txt){ try{ var a=document.createElement('textarea'); a.value=txt; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); toast('Copiado'); }catch(e){ toast('No se pudo copiar', true); } }
+
+  if($('bRepoDeploy')) $('bRepoDeploy').onclick=consultarRepoDeploy;
+  if($('bRepoDownloadBuild')) $('bRepoDownloadBuild').onclick=descargarUltimoBuildRepo;
+
+  async function cargarServiciosRender(){
+    var sel = $('renderSvcName');
+    if(!sel) return;
+    try{
+      var r = await api('/api/integrations/render/services');
+      var lista = (r && r.services) || [];
+      if(!lista.length){ sel.innerHTML = '<option value="">Sin servicios (configurá RENDER_API_KEY)</option>'; return; }
+      sel.innerHTML = '<option value="">Seleccioná un servicio…</option>' + lista.map(function(s){ return '<option value="'+escaparHtml(s.name)+'">'+escaparHtml(s.name)+'</option>'; }).join('');
+    }catch(e){ sel.innerHTML = '<option value="">Error: '+escaparHtml(e.message)+'</option>'; }
+  }
+  if($('bRenderServicesRefresh')) $('bRenderServicesRefresh').onclick=cargarServiciosRender;
+
+  if($('bRenderDeployStatus')) $('bRenderDeployStatus').onclick=async function(){
+    var svc=($('renderSvcName').value||'').trim();
+    if(!svc) return toast('Elegí un servicio de Render','err');
+    $('renderDeployMsg').textContent='Consultando Render…';
+    try{
+      var r=await api('/api/integrations/render/deploy-status?service='+encodeURIComponent(svc));
+      if(!r.ok) throw new Error(r.error||'Sin respuesta');
+      var dep=r.latest;
+      if(!dep){ $('renderDeployMsg').textContent='No hay deploys recientes.'; return; }
+      var map={live:'✅ Deploy OK (live)',build_in_progress:'⏳ Compilando (build_in_progress)',update_in_progress:'⏳ Actualizando (update_in_progress)',build_failed:'❌ Falló la compilación (build_failed)',update_failed:'❌ Falló la actualización (update_failed)',deactivated:'⚠️ Desactivado'};
+      $('renderDeployMsg').textContent=(map[dep.status]||dep.status)+(dep.commit?' · commit '+dep.commit:'');
+      $('renderDeployMsg').className='sub '+(dep.status==='live'?'ok':(dep.status||'').indexOf('failed')>=0?'err':'');
+    }catch(e){ $('renderDeployMsg').textContent='Error: '+e.message; }
+  };
+
+  if($('aiKey')){ $('aiKey').value = localStorage.getItem('lf_ai_key') || ''; $('aiKey').oninput = function(){ localStorage.setItem('lf_ai_key', this.value.trim()); }; }
+  if($('aiModel')){ $('aiModel').value = localStorage.getItem('lf_ai_model') || 'auto'; $('aiModel').onchange = function(){ localStorage.setItem('lf_ai_model', this.value); }; }
+
+  document.querySelectorAll('.section-nav [data-section]').forEach(function(b){ b.addEventListener('click',function(){ document.querySelectorAll('.section-nav [data-section]').forEach(function(x){ x.classList.toggle('sel',x===b); }); var id=b.dataset.section; ['c1','c2','cRepos'].forEach(function(c){ if($(c)) $(c).classList.toggle('hidden', c!==id); }); if(id==='cRepos' && repoSeleccionado()) cargarArbolRepo(); }); });
+
+  sincronizarIdentidadProyecto(false); actualizarContadores(); cargarForm(); setConstruyendo(false);
+  if($('c2')) $('c2').classList.add('hidden'); if($('cRepos')) $('cRepos').classList.add('hidden');
+  marcarCambiosSinGuardar();
+  checkServerHealth().then(function(ok){ if(ok) refresh(); });
+  cargarRepositorios();
+  cargarServiciosRender();
+})();
+</script>
+</body>
+</html>
